@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora Anual de Actividades</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+
+  <style>
+    :root {
+      --bg-body: #0b0f19;
+      --bg-surface: #111827;
+      --bg-surface-hover: #1a2234;
+      --bg-input: #0f1523;
+      --border-color: #1f2937;
+      --border-focus: #6366f1;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --weekend-bg: rgba(255, 255, 255, 0.015);
+      --active-row: rgba(99, 102, 241, 0.07);
+      --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.55);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #171e36 0%, var(--bg-body) 45%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 28px 18px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header & KPIs */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      min-width: 145px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .save-badge.saving {
+      transform: scale(1.04);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Controls & Month Tabs */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, .search-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, .search-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .search-input {
+      min-width: 240px;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: #374151;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a5b4fc;
+    }
+
+    .month-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .month-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .month-tab:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .month-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Table Wrapper */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .table-scroll {
+      max-height: 68vh;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #161f33;
+      color: #c7d2fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 14px 16px;
+      border-bottom: 1px solid #28354f;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    tbody tr.weekend {
+      background-color: var(--weekend-bg);
+    }
+
+    tbody tr.has-data {
+      background-color: var(--active-row);
+    }
+
+    tbody tr.has-data:hover {
+      background-color: rgba(99, 102, 241, 0.13);
+    }
+
+    td {
+      padding: 10px 16px;
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+
+    .col-dia {
+      width: 190px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .day-pill {
+      display: inline-block;
+      min-width: 90px;
+      color: var(--text-primary);
+    }
+
+    .weekend .day-pill {
+      color: var(--text-secondary);
+    }
+
+    .day-num {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.06);
+      color: #a5b4fc;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .col-mes {
+      width: 145px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .col-hora {
+      width: 165px;
+    }
+
+    .col-actividad {
+      min-width: 300px;
+    }
+
+    .col-accion {
+      width: 52px;
+      text-align: center;
+    }
+
+    .cell-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .cell-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .cell-input:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: #293548;
+    }
+
+    .cell-input:focus {
+      background: var(--bg-input);
+      border-color: var(--border-focus);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    .hora-input {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: all 0.15s ease;
+    }
+
+    tr.has-data .clear-btn,
+    tr:hover .clear-btn {
+      opacity: 1;
+    }
+
+    .clear-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    /* Scrollbar personalizado */
+    .table-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: var(--bg-surface);
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #2d3748;
+      border-radius: 4px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #4a5568;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>Registro Anual de Actividades</h1>
+        <p>Todos los días de todos los meses • Guardado automático en almacenamiento local</p>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span class="stat-label">Horas (Vista)</span>
+          <span class="stat-value" id="totalHours">0 hrs</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Días con registro</span>
+          <span class="stat-value" id="totalEntries">0</span>
+        </div>
+        <div style="display:flex; align-items:center;">
+          <div class="save-badge" id="saveBadge">
+            <span class="dot"></span>
+            <span id="saveText">Guardado localmente</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls-panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="yearSelect" title="Seleccionar año">
+            <option value="2025">Año 2025</option>
+            <option value="2026" selected>Año 2026</option>
+            <option value="2027">Año 2027</option>
+            <option value="2028">Año 2028</option>
+          </select>
+
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar por actividad, día o mes..."
+          />
+
+          <button class="btn btn-toggle" id="onlyFilledBtn">Solo días con actividad</button>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="btn" id="exportCsvBtn">Exportar CSV</button>
+          <button class="btn" id="resetExamplesBtn" title="Restaurar los datos de ejemplo">Cargar ejemplos</button>
+        </div>
+      </div>
+
+      <div class="month-tabs" id="monthTabs"></div>
+    </section>
+
+    <main class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-dia">DÍA</th>
+              <th class="col-mes">MES</th>
+              <th class="col-hora">HORA</th>
+              <th class="col-actividad">ACTIVIDAD</th>
+              <th class="col-accion"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "registro_actividades_anual_v1";
+
+    const MESES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const DIAS_SEMANA = [
+      "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"
+    ];
+
+    const EJEMPLOS_INICIALES = {
+      "2026-11-23": { hora: "2 horas", actividad: "creación imagen RENU" },
+      "2026-11-24": { hora: "2 horas", actividad: "certificacion imagen RENU" },
+      "2026-11-25": { hora: "2 horas", actividad: "certificacion Q4 imagen Allegran" },
+      "2026-11-26": { hora: "2 horas", actividad: "vw cambio de monitores" }
+    };
+
+    let state = {
+      year: 2026,
+      selectedMonth: "all", // "all" o 0..11
+      search: "",
+      onlyFilled: false,
+      records: {}
+    };
+
+    function loadRecords() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === null) {
+        state.records = { ...EJEMPLOS_INICIALES };
+        saveRecords(false);
+      } else {
+        try {
+          state.records = JSON.parse(saved) || {};
+        } catch {
+          state.records = {};
+        }
+      }
+    }
+
+    let saveTimeout;
+    function saveRecords(animate = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+      if (!animate) return;
+
+      const badge = document.getElementById("saveBadge");
+      const text = document.getElementById("saveText");
+      badge.classList.add("saving");
+      text.textContent = "Guardando...";
+
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        badge.classList.remove("saving");
+        text.textContent = "Guardado localmente";
+      }, 600);
+    }
+
+    function formatKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function getDaysInMonth(year, monthIndex) {
+      return new Date(year, monthIndex + 1, 0).getDate();
+    }
+
+    function parseHours(horaStr) {
+      if (!horaStr) return 0;
+      const match = String(horaStr).replace(",", ".").match(/[\d.]+/);
+      return match ? parseFloat(match[0]) || 0 : 0;
+    }
+
+    function renderMonthTabs() {
+      const container = document.getElementById("monthTabs");
+      container.innerHTML = "";
+
+      // Contar registros del año actual
+      let totalYearCount = 0;
+      const monthCounts = Array(12).fill(0);
+
+      for (let m = 0; m < 12; m++) {
+        const days = getDaysInMonth(state.year, m);
+        for (let d = 1; d <= days; d++) {
+          const rec = state.records[formatKey(state.year, m, d)];
+          if (rec && (rec.hora.trim() || rec.actividad.trim())) {
+            monthCounts[m]++;
+            totalYearCount++;
+          }
+        }
+      }
+
+      const allBtn = document.createElement("button");
+      allBtn.className = `month-tab ${state.selectedMonth === "all" ? "active" : ""}`;
+      allBtn.innerHTML = `Todos los meses <span class="tab-count">${totalYearCount}</span>`;
+      allBtn.onclick = () => {
+        state.selectedMonth = "all";
+        renderAll();
+      };
+      container.appendChild(allBtn);
+
+      MESES.forEach((mes, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `month-tab ${state.selectedMonth === idx ? "active" : ""}`;
+        btn.innerHTML = `${mes}${monthCounts[idx] > 0 ? ` <span class="tab-count">${monthCounts[idx]}</span>` : ""}`;
+        btn.onclick = () => {
+          state.selectedMonth = idx;
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      const monthsToRender = state.selectedMonth === "all"
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        : [state.selectedMonth];
+
+      const searchTerm = state.search.trim().toLowerCase();
+      let renderedRows = 0;
+      let viewHours = 0;
+      let viewFilledCount = 0;
+
+      monthsToRender.forEach((m) => {
+        const totalDays = getDaysInMonth(state.year, m);
+        const mesNombre = MESES[m];
+
+        for (let d = 1; d <= totalDays; d++) {
+          const dateObj = new Date(state.year, m, d);
+          const dayOfWeekIdx = dateObj.getDay();
+          const dayName = DIAS_SEMANA[dayOfWeekIdx];
+          const isWeekend = dayOfWeekIdx === 0 || dayOfWeekIdx === 6;
+
+          const key = formatKey(state.year, m, d);
+          const record = state.records[key] || { hora: "", actividad: "" };
+          const hasData = Boolean(record.hora.trim() || record.actividad.trim());
+
+          if (state.onlyFilled && !hasData) continue;
+
+          if (searchTerm) {
+            const searchableText = `${dayName} ${d} ${mesNombre} ${record.hora} ${record.actividad}`.toLowerCase();
+            if (!searchableText.includes(searchTerm)) continue;
+          }
+
+          if (hasData) {
+            viewFilledCount++;
+            viewHours += parseHours(record.hora);
+          }
+
+          const tr = document.createElement("tr");
+          if (isWeekend) tr.classList.add("weekend");
+          if (hasData) tr.classList.add("has-data");
+
+          // Columna DÍA
+          const tdDia = document.createElement("td");
+          tdDia.className = "col-dia";
+          tdDia.innerHTML = `<span class="day-pill">${dayName}</span><span class="day-num">${d}</span>`;
+
+          // Columna MES
+          const tdMes = document.createElement("td");
+          tdMes.className = "col-mes";
+          tdMes.textContent = mesNombre;
+
+          // Columna HORA
+          const tdHora = document.createElement("td");
+          tdHora.className = "col-hora";
+          const inputHora = document.createElement("input");
+          inputHora.type = "text";
+          inputHora.className = "cell-input hora-input";
+          inputHora.placeholder = "Ej. 2 horas";
+          inputHora.value = record.hora;
+          inputHora.addEventListener("input", (e) => {
+            updateRecord(key, "hora", e.target.value, tr);
+          });
+          tdHora.appendChild(inputHora);
+
+          // Columna ACTIVIDAD
+          const tdAct = document.createElement("td");
+          tdAct.className = "col-actividad";
+          const inputAct = document.createElement("input");
+          inputAct.type = "text";
+          inputAct.className = "cell-input";
+          inputAct.placeholder = "Escribe la actividad...";
+          inputAct.value = record.actividad;
+          inputAct.addEventListener("input", (e) => {
+            updateRecord(key, "actividad", e.target.value, tr);
+          });
+          tdAct.appendChild(inputAct);
+
+          // Columna Acción (Limpiar fila)
+          const tdAccion = document.createElement("td");
+          tdAccion.className = "col-accion";
+          const clearBtn = document.createElement("button");
+          clearBtn.className = "clear-btn";
+          clearBtn.title = "Borrar registro de este día";
+          clearBtn.textContent = "✕";
+          clearBtn.onclick = () => {
+            delete state.records[key];
+            saveRecords();
+            renderAll();
+          };
+          tdAccion.appendChild(clearBtn);
+
+          tr.append(tdDia, tdMes, tdHora, tdAct, tdAccion);
+          tbody.appendChild(tr);
+          renderedRows++;
+        }
+      });
+
+      if (renderedRows === 0) {
+        const emptyRow = document.createElement("tr");
+        emptyRow.innerHTML = `<td colspan="5" class="empty-state">No se encontraron días que coincidan con el filtro actual.</td>`;
+        tbody.appendChild(emptyRow);
+      }
+
+      document.getElementById("totalHours").textContent = `${Number(viewHours.toFixed(2))} hrs`;
+      document.getElementById("totalEntries").textContent = viewFilledCount;
+    }
+
+    function updateRecord(key, field, value, rowElement) {
+      if (!state.records[key]) {
+        state.records[key] = { hora: "", actividad: "" };
+      }
+      state.records[key][field] = value;
+
+      const hasData = Boolean(
+        state.records[key].hora.trim() || state.records[key].actividad.trim()
+      );
+
+      if (!hasData) {
+        delete state.records[key];
+        rowElement.classList.remove("has-data");
+      } else {
+        rowElement.classList.add("has-data");
+      }
+
+      saveRecords();
+      updateCountersOnly();
+      renderMonthTabs();
+    }
+
+    function updateCountersOnly() {
+      const monthsToCount = state.selectedMonth === "all"
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        : [state.selectedMonth];
+
+      let viewHours = 0;
+      let viewFilledCount = 0;
+
+      monthsToCount.forEach((m) => {
+        const totalDays = getDaysInMonth(state.year, m);
+        for (let d = 1; d <= totalDays; d++) {
+          const rec = state.records[formatKey(state.year, m, d)];
+          if (rec && (rec.hora.trim() || rec.actividad.trim())) {
+            viewFilledCount++;
+            viewHours += parseHours(rec.hora);
+          }
+        }
+      });
+
+      document.getElementById("totalHours").textContent = `${Number(viewHours.toFixed(2))} hrs`;
+      document.getElementById("totalEntries").textContent = viewFilledCount;
+    }
+
+    function exportToCSV() {
+      const rows = [["DÍA", "MES", "AÑO", "HORA", "ACTIVIDAD"]];
+
+      for (let m = 0; m < 12; m++) {
+        const totalDays = getDaysInMonth(state.year, m);
+        for (let d = 1; d <= totalDays; d++) {
+          const key = formatKey(state.year, m, d);
+          const rec = state.records[key];
+          if (rec && (rec.hora.trim() || rec.actividad.trim())) {
+            const dayName = DIAS_SEMANA[new Date(state.year, m, d).getDay()];
+            rows.push([
+              `"${dayName} ${d}"`,
+              `"${MESES[m]}"`,
+              state.year,
+              `"${rec.hora.replace(/"/g, '""')}"`,
+              `"${rec.actividad.replace(/"/g, '""')}"`
+            ]);
+          }
+        }
+      }
+
+      if (rows.length === 1) {
+        alert("No hay actividades registradas en este año para exportar.");
+        return;
+      }
+
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `actividades_${state.year}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      renderMonthTabs();
+      renderTable();
+    }
+
+    // Event listeners
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      state.year = parseInt(e.target.value, 10);
+      renderAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById("onlyFilledBtn").addEventListener("click", (e) => {
+      state.onlyFilled = !state.onlyFilled;
+      e.target.classList.toggle("active", state.onlyFilled);
+      renderTable();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", exportToCSV);
+
+    document.getElementById("resetExamplesBtn").addEventListener("click", () => {
+      state.records = { ...state.records, ...EJEMPLOS_INICIALES };
+      state.year = 2026;
+      state.selectedMonth = 10; // Noviembre
+      document.getElementById("yearSelect").value = "2026";
+      saveRecords();
+      renderAll();
+    });
+
+    // Inicialización
+    loadRecords();
+    renderAll();
+  </script>
+</body>
+</html>

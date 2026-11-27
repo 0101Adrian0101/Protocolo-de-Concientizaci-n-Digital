@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bitácora Anual de Actividades</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
-
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><path d='M30 52 L44 66 L72 36' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-body: #0b0f19;
@@ -22,6 +22,10 @@
       --accent-soft: rgba(99, 102, 241, 0.14);
       --success: #10b981;
       --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --weekend-bg: rgba(255, 255, 255, 0.015);
       --active-row: rgba(99, 102, 241, 0.07);
       --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.55);
@@ -46,6 +50,80 @@
     .container {
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    /* Pantalla de Login */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .auth-card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-card p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .auth-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      min-height: 18px;
     }
 
     /* Header & KPIs */
@@ -77,6 +155,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+      align-items: center;
     }
 
     .stat-card {
@@ -84,7 +163,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       padding: 10px 16px;
-      min-width: 145px;
+      min-width: 140px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -106,7 +185,7 @@
     .save-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--success);
@@ -114,19 +193,27 @@
       border: 1px solid rgba(16, 185, 129, 0.25);
       padding: 8px 14px;
       border-radius: 999px;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: all 0.2s ease;
     }
 
-    .save-badge.saving {
-      transform: scale(1.04);
+    .save-badge.syncing {
+      color: var(--warning);
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .save-badge.error {
+      color: #f87171;
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.25);
     }
 
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
     }
 
     /* Controls & Month Tabs */
@@ -192,9 +279,12 @@
     }
 
     .btn-primary {
+      width: 100%;
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+      font-weight: 600;
+      padding: 11px;
     }
 
     .btn-primary:hover {
@@ -205,6 +295,15 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #a5b4fc;
+    }
+
+    .btn-logout {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.12);
     }
 
     .month-tabs {
@@ -417,7 +516,6 @@
       color: var(--text-secondary);
     }
 
-    /* Scrollbar personalizado */
     .table-scroll::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -435,11 +533,33 @@
   </style>
 </head>
 <body>
+  <!-- Modal de Inicio de Sesión -->
+  <div class="auth-overlay" id="authOverlay">
+    <form class="auth-card" id="loginForm">
+      <h2>Acceso a tu Bitácora</h2>
+      <p>Inicia sesión con tu cuenta de Supabase para sincronizar tus actividades en la nube.</p>
+
+      <div class="form-group">
+        <label for="emailInput">Correo electrónico</label>
+        <input type="email" id="emailInput" required placeholder="tu@correo.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Contraseña</label>
+        <input type="password" id="passwordInput" required placeholder="••••••••" />
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Entrar a la bitácora</button>
+    </form>
+  </div>
+
   <div class="container">
     <header class="header">
       <div class="title-group">
         <h1>Registro Anual de Actividades</h1>
-        <p>Todos los días de todos los meses • Guardado automático en almacenamiento local</p>
+        <p>Sincronizado en tiempo real con Supabase • Disponible en todos tus dispositivos</p>
       </div>
 
       <div class="stats-bar">
@@ -451,12 +571,11 @@
           <span class="stat-label">Días con registro</span>
           <span class="stat-value" id="totalEntries">0</span>
         </div>
-        <div style="display:flex; align-items:center;">
-          <div class="save-badge" id="saveBadge">
-            <span class="dot"></span>
-            <span id="saveText">Guardado localmente</span>
-          </div>
+        <div class="save-badge" id="saveBadge">
+          <span class="dot"></span>
+          <span id="saveText">Conectado</span>
         </div>
+        <button class="btn btn-logout" id="logoutBtn" title="Cerrar sesión">Salir</button>
       </div>
     </header>
 
@@ -482,7 +601,7 @@
 
         <div class="toolbar-right">
           <button class="btn" id="exportCsvBtn">Exportar CSV</button>
-          <button class="btn" id="resetExamplesBtn" title="Restaurar los datos de ejemplo">Cargar ejemplos</button>
+          <button class="btn" id="resetExamplesBtn" title="Insertar los 4 ejemplos en la nube">Cargar ejemplos</button>
         </div>
       </div>
 
@@ -508,7 +627,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "registro_actividades_anual_v1";
+    const SUPABASE_URL = "https://xgfzpmluupxfmraivitv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_2np0PBiJkrgUGvkqm0sUqQ_T80Mqohs";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const MESES = [
       "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -528,40 +650,76 @@
 
     let state = {
       year: 2026,
-      selectedMonth: "all", // "all" o 0..11
+      selectedMonth: "all",
       search: "",
       onlyFilled: false,
       records: {}
     };
 
-    function loadRecords() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === null) {
-        state.records = { ...EJEMPLOS_INICIALES };
-        saveRecords(false);
-      } else {
-        try {
-          state.records = JSON.parse(saved) || {};
-        } catch {
-          state.records = {};
-        }
-      }
+    const pendingTimers = {};
+
+    function setSyncStatus(status, text) {
+      const badge = document.getElementById("saveBadge");
+      const label = document.getElementById("saveText");
+      badge.className = "save-badge";
+      if (status === "syncing") badge.classList.add("syncing");
+      if (status === "error") badge.classList.add("error");
+      label.textContent = text;
     }
 
-    let saveTimeout;
-    function saveRecords(animate = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
-      if (!animate) return;
+    async function loadRecordsFromCloud() {
+      setSyncStatus("syncing", "Cargando datos...");
+      const { data, error } = await sb.from("actividades").select("*");
 
-      const badge = document.getElementById("saveBadge");
-      const text = document.getElementById("saveText");
-      badge.classList.add("saving");
-      text.textContent = "Guardando...";
+      if (error) {
+        console.error(error);
+        setSyncStatus("error", "Error al cargar");
+        return;
+      }
 
-      clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(() => {
-        badge.classList.remove("saving");
-        text.textContent = "Guardado localmente";
+      state.records = {};
+      (data || []).forEach((row) => {
+        state.records[row.fecha] = {
+          hora: row.hora || "",
+          actividad: row.actividad || ""
+        };
+      });
+
+      setSyncStatus("ok", "Sincronizado en la nube");
+      renderAll();
+    }
+
+    function queueCloudSync(key) {
+      setSyncStatus("syncing", "Guardando en nube...");
+      clearTimeout(pendingTimers[key]);
+
+      pendingTimers[key] = setTimeout(async () => {
+        const rec = state.records[key];
+
+        if (!rec || (!rec.hora.trim() && !rec.actividad.trim())) {
+          const { error } = await sb.from("actividades").delete().eq("fecha", key);
+          if (error) {
+            console.error(error);
+            setSyncStatus("error", "Error al borrar");
+          } else {
+            setSyncStatus("ok", "Sincronizado en la nube");
+          }
+          return;
+        }
+
+        const { error } = await sb.from("actividades").upsert({
+          fecha: key,
+          hora: rec.hora,
+          actividad: rec.actividad,
+          updated_at: new Date().toISOString()
+        });
+
+        if (error) {
+          console.error(error);
+          setSyncStatus("error", "Error al guardar");
+        } else {
+          setSyncStatus("ok", "Sincronizado en la nube");
+        }
       }, 600);
     }
 
@@ -585,7 +743,6 @@
       const container = document.getElementById("monthTabs");
       container.innerHTML = "";
 
-      // Contar registros del año actual
       let totalYearCount = 0;
       const monthCounts = Array(12).fill(0);
 
@@ -664,17 +821,14 @@
           if (isWeekend) tr.classList.add("weekend");
           if (hasData) tr.classList.add("has-data");
 
-          // Columna DÍA
           const tdDia = document.createElement("td");
           tdDia.className = "col-dia";
           tdDia.innerHTML = `<span class="day-pill">${dayName}</span><span class="day-num">${d}</span>`;
 
-          // Columna MES
           const tdMes = document.createElement("td");
           tdMes.className = "col-mes";
           tdMes.textContent = mesNombre;
 
-          // Columna HORA
           const tdHora = document.createElement("td");
           tdHora.className = "col-hora";
           const inputHora = document.createElement("input");
@@ -687,7 +841,6 @@
           });
           tdHora.appendChild(inputHora);
 
-          // Columna ACTIVIDAD
           const tdAct = document.createElement("td");
           tdAct.className = "col-actividad";
           const inputAct = document.createElement("input");
@@ -700,7 +853,6 @@
           });
           tdAct.appendChild(inputAct);
 
-          // Columna Acción (Limpiar fila)
           const tdAccion = document.createElement("td");
           tdAccion.className = "col-accion";
           const clearBtn = document.createElement("button");
@@ -709,7 +861,7 @@
           clearBtn.textContent = "✕";
           clearBtn.onclick = () => {
             delete state.records[key];
-            saveRecords();
+            queueCloudSync(key);
             renderAll();
           };
           tdAccion.appendChild(clearBtn);
@@ -747,7 +899,7 @@
         rowElement.classList.add("has-data");
       }
 
-      saveRecords();
+      queueCloudSync(key);
       updateCountersOnly();
       renderMonthTabs();
     }
@@ -816,7 +968,40 @@
       renderTable();
     }
 
-    // Event listeners
+    // Autenticación
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const errorBox = document.getElementById("authError");
+      const btn = document.getElementById("loginSubmitBtn");
+
+      errorBox.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Entrar a la bitácora";
+
+      if (error) {
+        errorBox.textContent = "Correo o contraseña incorrectos.";
+        return;
+      }
+
+      document.getElementById("authOverlay").classList.add("hidden");
+      await loadRecordsFromCloud();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      state.records = {};
+      renderAll();
+      document.getElementById("authOverlay").classList.remove("hidden");
+    });
+
+    // Controles de tabla
     document.getElementById("yearSelect").addEventListener("change", (e) => {
       state.year = parseInt(e.target.value, 10);
       renderAll();
@@ -835,18 +1020,40 @@
 
     document.getElementById("exportCsvBtn").addEventListener("click", exportToCSV);
 
-    document.getElementById("resetExamplesBtn").addEventListener("click", () => {
+    document.getElementById("resetExamplesBtn").addEventListener("click", async () => {
+      setSyncStatus("syncing", "Guardando ejemplos...");
+      const payload = Object.entries(EJEMPLOS_INICIALES).map(([fecha, val]) => ({
+        fecha,
+        hora: val.hora,
+        actividad: val.actividad,
+        updated_at: new Date().toISOString()
+      }));
+
+      const { error } = await sb.from("actividades").upsert(payload);
+      if (error) {
+        setSyncStatus("error", "Error al cargar ejemplos");
+        return;
+      }
+
       state.records = { ...state.records, ...EJEMPLOS_INICIALES };
       state.year = 2026;
-      state.selectedMonth = 10; // Noviembre
+      state.selectedMonth = 10;
       document.getElementById("yearSelect").value = "2026";
-      saveRecords();
+      setSyncStatus("ok", "Sincronizado en la nube");
       renderAll();
     });
 
-    // Inicialización
-    loadRecords();
-    renderAll();
+    // Verificar sesión activa al abrir
+    async function init() {
+      renderAll();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById("authOverlay").classList.add("hidden");
+        await loadRecordsFromCloud();
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>

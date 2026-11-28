@@ -2,11 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Bitácora Anual de Actividades</title>
-  <link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#0A84FF" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Bitácora Anual de Actividades</title>
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" id="themeColorMeta" content="#040508" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Bitácora" />
 <link rel="apple-touch-icon" href="./icon.svg" />
@@ -1830,10 +1831,14 @@
     /* =========================================================
        OPTIMIZACIÓN 100% RESPONSIVE PARA DISPOSITIVOS MÓVILES
        ========================================================= */
-    @media (max-width: 768px) {
-      body {
-        padding: max(18px, env(safe-area-inset-top)) 14px max(54px, env(safe-area-inset-bottom));
-      }
+html {
+  background-color: var(--bg-canvas);
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: calc(env(safe-area-inset-top, 20px) + 14px) 14px calc(env(safe-area-inset-bottom, 20px) + 42px);
+  }
 
       .header {
         flex-direction: column;
@@ -2537,19 +2542,13 @@
        GESTIÓN DE TEMA CLARO / OSCURO (EN CONFIGURACIÓN)
        ========================================================= */
     function applyTheme(theme) {
-      const isLight = theme === "light";
-      document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+  const isLight = theme === "light";
+  document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
 
-      document.getElementById("themeDarkOption").classList.toggle("active", !isLight);
-      document.getElementById("themeLightOption").classList.toggle("active", isLight);
-      document.getElementById("themeSettingIcon").textContent = isLight ? "☀️" : "🌙";
-      document.getElementById("themeSettingDesc").textContent = isLight
-        ? "Claro Liquid Glass"
-        : "Oscuro Liquid Glass";
-
-      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
-    }
-
+  const themeMeta = document.getElementById("themeColorMeta");
+  if (themeMeta) {
+    themeMeta.setAttribute("content", isLight ? "#EEF2F8" : "#040508");
+  }
     function initTheme() {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
       applyTheme(savedTheme);

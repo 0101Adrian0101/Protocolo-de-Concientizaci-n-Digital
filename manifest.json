@@ -1,0 +1,19 @@
+{
+  "name": "Bitácora Anual de Actividades",
+  "short_name": "Bitácora",
+  "description": "Control inteligente por periodos, horas extras y calendario anual",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#040508",
+  "theme_color": "#0A84FF",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

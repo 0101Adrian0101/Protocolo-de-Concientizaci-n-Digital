@@ -23,7 +23,7 @@
       --glass-input-hover: rgba(20, 23, 35, 0.72);
       --glass-input-focus: rgba(16, 19, 30, 0.85);
       --thead-bg: rgba(18, 20, 30, 0.84);
-      --island-bg: rgba(14, 18, 26, 0.82);
+      --island-bg: rgba(14, 18, 26, 0.86);
       --modal-backdrop: rgba(4, 5, 10, 0.74);
       --modal-card: rgba(26, 28, 40, 0.82);
       --segmented-bg: rgba(10, 12, 18, 0.65);
@@ -111,7 +111,7 @@
       --glass-input-hover: rgba(255, 255, 255, 0.85);
       --glass-input-focus: rgba(255, 255, 255, 0.96);
       --thead-bg: rgba(248, 250, 254, 0.86);
-      --island-bg: rgba(255, 255, 255, 0.86);
+      --island-bg: rgba(255, 255, 255, 0.88);
       --modal-backdrop: rgba(226, 232, 244, 0.68);
       --modal-card: rgba(255, 255, 255, 0.86);
       --segmented-bg: rgba(118, 118, 128, 0.12);
@@ -292,7 +292,7 @@
     }
 
     /* =========================================================
-       MODALES (AUTENTICACIÓN Y POP-UP DE PERIODO)
+       MODALES (AUTENTICACIÓN Y POP-UP DE PERIODO + TARIFA)
        ========================================================= */
     .auth-overlay {
       position: fixed;
@@ -328,7 +328,7 @@
       border-radius: var(--radius-xl);
       padding: 32px 28px;
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       max-height: 92dvh;
       overflow-y: auto;
       transform: translateY(0) scale(1);
@@ -466,6 +466,38 @@
       box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.22);
     }
 
+    /* Campo con prefijo de moneda $ */
+    .currency-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ios-green);
+      pointer-events: none;
+    }
+
+    .currency-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .currency-input-wrap input {
+      padding-left: 30px;
+      padding-right: 54px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Icono superior del Pop-up de Periodo */
     .period-modal-badge {
       width: 48px;
@@ -482,7 +514,6 @@
         0 10px 22px -6px var(--ios-blue-glow);
     }
 
-    /* Opciones de Periodo en el Pop-up */
     .period-presets {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -557,7 +588,7 @@
     }
 
     .period-preview-box span {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       font-weight: 600;
@@ -565,9 +596,16 @@
     }
 
     .period-preview-box strong {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--ios-blue);
+    }
+
+    .period-preview-box small {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ios-green);
+      margin-top: 2px;
     }
 
     .auth-feedback {
@@ -587,7 +625,7 @@
     }
 
     /* =========================================================
-       HEADER, KPI CARDS & BOTÓN DE CONFIGURACIÓN
+       HEADER, KPI CARDS & CONTROLES DE ESTADO / CONFIGURACIÓN
        ========================================================= */
     .header {
       display: flex;
@@ -633,7 +671,7 @@
         0 12px 28px -8px rgba(0, 0, 0, 0.18);
       border-radius: var(--radius-lg);
       padding: 10px 16px;
-      min-width: 142px;
+      min-width: 136px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -645,8 +683,12 @@
       background: var(--glass-surface-elevated);
     }
 
+    .stat-card.money-card {
+      cursor: pointer;
+    }
+
     .stat-label {
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -654,25 +696,38 @@
     }
 
     .stat-value {
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
 
+    .stat-value.money-value {
+      color: var(--ios-green);
+    }
+
+    .stat-subhint {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
-    /* Dynamic Island Sync Capsule */
+    /* =========================================================
+       CÁPSULA RETRÁCTIL DE SINCRONIZACIÓN (PC: SE DESPLIEGA A LA IZQUIERDA)
+       ========================================================= */
     .save-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: flex-end;
+      height: 42px;
       font-size: 0.82rem;
       font-weight: 600;
       letter-spacing: -0.01em;
@@ -684,25 +739,56 @@
       box-shadow:
         var(--rim-highlight-subtle),
         0 8px 24px rgba(0, 0, 0, 0.14);
-      padding: 10px 15px;
+      padding: 0 16px;
       border-radius: 999px;
-      transition: all 0.4s var(--spring-snappy);
+      overflow: hidden;
+      cursor: default;
+      transition:
+        border-color 0.35s ease,
+        color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s var(--spring-snappy);
     }
 
     .save-badge.syncing {
       color: var(--ios-orange);
-      border-color: rgba(255, 159, 10, 0.42);
-      transform: scale(1.03);
+      border-color: rgba(255, 159, 10, 0.45);
     }
 
     .save-badge.error {
       color: var(--ios-red);
-      border-color: rgba(255, 69, 58, 0.42);
+      border-color: rgba(255, 69, 58, 0.45);
+    }
+
+    .save-text-wrap {
+      display: inline-block;
+      white-space: nowrap;
+      overflow: hidden;
+      max-width: 240px;
+      opacity: 1;
+      margin-right: 9px;
+      transition:
+        max-width 0.44s var(--spring-smooth),
+        opacity 0.32s ease,
+        margin-right 0.44s var(--spring-smooth);
+    }
+
+    /* En PC: retraída a solo la luz verde cuando está inactiva y sin mouse encima */
+    @media (min-width: 769px) {
+      .save-badge {
+        padding: 0 16px;
+      }
+
+      .save-badge:not(.expanded):not(:hover) .save-text-wrap {
+        max-width: 0;
+        opacity: 0;
+        margin-right: 0;
+      }
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 10px currentColor;
@@ -712,28 +798,78 @@
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(0.85); }
+      50% { opacity: 0.58; transform: scale(0.86); }
     }
 
     /* =========================================================
-       MENÚ DESPLEGABLE DE CONFIGURACIÓN (iOS LIQUID GLASS)
+       BOTÓN DE CONFIGURACIÓN (SOLO ICONO CON ANIMACIÓN FLUIDA)
        ========================================================= */
     .settings-dropdown {
       position: relative;
       display: inline-block;
     }
 
-    .btn-settings svg {
-      transition: transform 0.5s var(--spring-snappy);
+    .btn-settings-icon {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--btn-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      color: var(--text-primary);
+      border: 1px solid var(--rim-border);
+      box-shadow:
+        var(--rim-highlight-subtle),
+        0 8px 20px rgba(0, 0, 0, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.3s ease,
+        transform 0.34s var(--spring-snappy);
     }
 
-    .settings-dropdown.open .btn-settings svg {
-      transform: rotate(90deg);
+    .btn-settings-icon svg {
+      transition: transform 0.52s var(--spring-snappy);
+      will-change: transform;
     }
 
-    .settings-dropdown.open .btn-settings {
+    @media (hover: hover) {
+      .btn-settings-icon:hover {
+        background: var(--btn-hover);
+        border-color: var(--rim-border-strong);
+        box-shadow:
+          var(--rim-highlight),
+          0 10px 24px rgba(10, 132, 255, 0.2);
+        transform: scale(1.07);
+      }
+
+      .btn-settings-icon:hover svg {
+        transform: rotate(65deg);
+      }
+    }
+
+    .btn-settings-icon:active {
+      transform: scale(0.90);
+    }
+
+    .btn-settings-icon:active svg {
+      transform: rotate(95deg);
+    }
+
+    .settings-dropdown.open .btn-settings-icon {
+      background: var(--toggle-active-bg);
+      color: var(--ios-blue);
       border-color: var(--ios-blue);
       box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.22);
+    }
+
+    .settings-dropdown.open .btn-settings-icon svg {
+      transform: rotate(135deg);
     }
 
     .settings-backdrop {
@@ -744,7 +880,7 @@
       position: absolute;
       top: calc(100% + 12px);
       right: 0;
-      width: 318px;
+      width: 326px;
       background: var(--glass-menu);
       backdrop-filter: blur(40px) saturate(210%);
       -webkit-backdrop-filter: blur(40px) saturate(210%);
@@ -893,6 +1029,12 @@
     .settings-icon-box.blue {
       background: var(--toggle-active-bg);
       color: var(--ios-blue);
+    }
+
+    .settings-icon-box.green {
+      background: var(--ios-green-soft);
+      color: var(--ios-green);
+      font-weight: 800;
     }
 
     .settings-icon-box.indigo {
@@ -1709,18 +1851,22 @@
         padding: 10px 14px;
       }
 
+      .stat-card.money-card {
+        grid-column: 1 / -1;
+      }
+
       .header-actions {
         grid-column: 1 / -1;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
       }
 
       .save-badge {
         flex: 1;
         justify-content: center;
-        padding: 9px 12px;
+        padding: 0 14px;
         font-size: 0.79rem;
       }
 
@@ -1751,11 +1897,17 @@
         gap: 10px;
       }
 
-      .toolbar-left, .toolbar-right {
+      .toolbar-left {
         width: 100%;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+      }
+
+      .toolbar-right {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr;
       }
 
       .search-input {
@@ -1780,9 +1932,9 @@
 
       .export-menu {
         left: 0;
-        right: auto;
-        width: 245px;
-        transform-origin: top left;
+        right: 0;
+        width: 100%;
+        transform-origin: top center;
       }
 
       .month-tabs {
@@ -1802,7 +1954,6 @@
     }
 
     @media (max-width: 680px) {
-      /* Hoja inferior iOS para Configuración en móvil */
       .settings-dropdown.open .settings-backdrop {
         display: block;
         position: fixed;
@@ -1998,7 +2149,7 @@
     </div>
   </div>
 
-  <!-- Pop-up de Configuración de Periodo Laboral (Se muestra 1 vez al iniciar sesión y desde Configuración) -->
+  <!-- Pop-up de Configuración de Periodo Laboral y Tarifa por Hora Extra -->
   <div class="auth-overlay hidden" id="periodOverlay">
     <div class="auth-card">
       <div class="period-modal-badge" aria-hidden="true">
@@ -2010,8 +2161,8 @@
         </svg>
       </div>
 
-      <h2>Configura tu periodo laboral</h2>
-      <p>Elige cada cuántos días se reinicia tu periodo para calcular tus horas y navegar fácilmente por periodos actuales y pasados.</p>
+      <h2>Configura tu periodo y tarifa</h2>
+      <p>Define tu ciclo laboral y el valor de cada hora extra para calcular automáticamente el monto acumulado.</p>
 
       <form id="periodForm">
         <div class="period-presets" id="periodPresets">
@@ -2050,12 +2201,22 @@
           <input type="date" id="periodAnchorInput" required />
         </div>
 
+        <div class="form-group">
+          <label for="hourlyRateInput">Valor por cada hora extra ($)</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" id="hourlyRateInput" min="0" step="0.01" placeholder="0.00" />
+            <span class="currency-suffix">/ hora</span>
+          </div>
+        </div>
+
         <div class="period-preview-box">
           <span>Periodo actual resultante</span>
           <strong id="periodPreviewText">—</strong>
+          <small id="ratePreviewText">Tarifa: $0.00 por hora extra</small>
         </div>
 
-        <button type="submit" class="btn btn-primary" id="savePeriodBtn">Guardar periodo</button>
+        <button type="submit" class="btn btn-primary" id="savePeriodBtn">Guardar configuración</button>
       </form>
     </div>
   </div>
@@ -2064,7 +2225,7 @@
     <header class="header">
       <div class="title-group">
         <h1>Registro Anual de Actividades</h1>
-        <div class="title-subtitle">Control inteligente por periodos y calendario anual</div>
+        <div class="title-subtitle">Control inteligente por periodos, horas extras y calendario anual</div>
       </div>
 
       <div class="stats-bar">
@@ -2072,24 +2233,42 @@
           <span class="stat-label" id="hoursStatLabel">Horas (Periodo)</span>
           <span class="stat-value" id="totalHours">0 hrs</span>
         </div>
+
         <div class="stat-card">
           <span class="stat-label" id="entriesStatLabel">Días con registro</span>
           <span class="stat-value" id="totalEntries">0</span>
         </div>
+
+        <div class="stat-card money-card" id="moneyStatCard" title="Haz clic para ajustar el valor por hora extra">
+          <span class="stat-label" id="moneyStatLabel">Total (Periodo)</span>
+          <span class="stat-value money-value" id="totalMoney">$0.00</span>
+          <span class="stat-subhint" id="hourlyRateHint">Configurar tarifa ›</span>
+        </div>
+
         <div class="header-actions">
-          <div class="save-badge" id="saveBadge">
+          <!-- Cápsula retráctil en PC que se despliega hacia la izquierda -->
+          <div class="save-badge expanded" id="saveBadge" title="Estado de sincronización">
+            <span class="save-text-wrap">
+              <span id="saveText">Sincronizado en la nube</span>
+            </span>
             <span class="dot"></span>
-            <span id="saveText">Conectado</span>
           </div>
 
-          <!-- Botón de Configuración con menú desplegable fluido -->
+          <!-- Botón de Configuración (solo icono con animación fluida) -->
           <div class="settings-dropdown" id="settingsDropdown">
-            <button type="button" class="btn btn-settings" id="settingsBtn" aria-expanded="false" aria-haspopup="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <button
+              type="button"
+              class="btn-settings-icon"
+              id="settingsBtn"
+              aria-label="Configuración"
+              title="Configuración"
+              aria-expanded="false"
+              aria-haspopup="true"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
-              <span>Configuración</span>
             </button>
 
             <div class="settings-backdrop" id="settingsBackdrop"></div>
@@ -2115,6 +2294,18 @@
                     <div class="settings-item-labels">
                       <strong>Periodo</strong>
                       <small id="settingsPeriodSummary">Semanal (7 días)</small>
+                    </div>
+                  </div>
+                  <span style="color: var(--text-secondary); font-weight: 700;">›</span>
+                </button>
+
+                <!-- Opción Valor de Hora Extra ($) -->
+                <button type="button" class="settings-item clickable" id="openRateSettingsBtn">
+                  <div class="settings-item-left">
+                    <span class="settings-icon-box green">$</span>
+                    <div class="settings-item-labels">
+                      <strong>Valor por hora extra</strong>
+                      <small id="settingsRateSummary">$0.00 / hora</small>
                     </div>
                   </div>
                   <span style="color: var(--text-secondary); font-weight: 700;">›</span>
@@ -2226,8 +2417,6 @@
               </button>
             </div>
           </div>
-
-          <button class="btn" id="resetExamplesBtn" title="Insertar los 4 ejemplos en tu cuenta">Cargar ejemplos</button>
         </div>
       </div>
 
@@ -2278,12 +2467,17 @@
       "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"
     ];
 
-    const EJEMPLOS_INICIALES = {
-      "2026-11-23": { hora: "2 horas", actividad: "creación imagen RENU" },
-      "2026-11-24": { hora: "2 horas", actividad: "certificacion imagen RENU" },
-      "2026-11-25": { hora: "2 horas", actividad: "certificacion Q4 imagen Allegran" },
-      "2026-11-26": { hora: "2 horas", actividad: "vw cambio de monitores" }
-    };
+    const CURRENCY_FORMATTER = new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatCurrency(amount) {
+      const safe = Number.isFinite(amount) ? amount : 0;
+      return CURRENCY_FORMATTER.format(safe);
+    }
 
     function getLocalToday() {
       const now = new Date();
@@ -2324,7 +2518,8 @@
       periodConfig: {
         type: "weekly",
         customDays: 15,
-        anchorDate: getDefaultMondayAnchor()
+        anchorDate: getDefaultMondayAnchor(),
+        hourlyRate: 0
       },
       periodOffset: 0,
       filterByPeriod: true
@@ -2356,6 +2551,39 @@
 
     document.getElementById("themeDarkOption").addEventListener("click", () => applyTheme("dark"));
     document.getElementById("themeLightOption").addEventListener("click", () => applyTheme("light"));
+
+    /* =========================================================
+       CÁPSULA RETRÁCTIL DE SINCRONIZACIÓN
+       ========================================================= */
+    let statusRevertTimer;
+    let badgeCollapseTimer;
+
+    function setSyncStatus(status, text, autoRevert = false) {
+      const badge = document.getElementById("saveBadge");
+      const label = document.getElementById("saveText");
+
+      badge.className = "save-badge expanded";
+      if (status === "syncing") badge.classList.add("syncing");
+      if (status === "error") badge.classList.add("error");
+      label.textContent = text;
+
+      clearTimeout(statusRevertTimer);
+      clearTimeout(badgeCollapseTimer);
+
+      if (autoRevert) {
+        statusRevertTimer = setTimeout(() => {
+          setSyncStatus("ok", "Sincronizado en la nube");
+        }, 2300);
+        return;
+      }
+
+      // Cuando el estado es estable ("ok"), se contrae suavemente tras 2.6 s en PC
+      if (status === "ok") {
+        badgeCollapseTimer = setTimeout(() => {
+          badge.classList.remove("expanded");
+        }, 2600);
+      }
+    }
 
     /* =========================================================
        MENÚ DESPLEGABLE DE CONFIGURACIÓN
@@ -2394,7 +2622,7 @@
     });
 
     /* =========================================================
-       LÓGICA DE PERIODOS LABORALES
+       LÓGICA DE PERIODOS LABORALES Y TARIFA POR HORA EXTRA
        ========================================================= */
     function getPeriodLabelText(config) {
       switch (config.type) {
@@ -2438,7 +2666,6 @@
         return { startDate, endDate };
       }
 
-      // Periodos de duración fija en días (weekly=7, biweekly=14, custom=N)
       let spanDays = 7;
       if (config.type === "biweekly") spanDays = 14;
       else if (config.type === "custom") spanDays = Math.max(1, parseInt(config.customDays, 10) || 15);
@@ -2487,10 +2714,16 @@
       const { startDate, endDate } = computePeriodBounds(state.periodConfig, state.periodOffset);
       const rangeStr = formatPeriodRange(startDate, endDate);
       const labelStr = getPeriodLabelText(state.periodConfig);
+      const rate = Number(state.periodConfig.hourlyRate) || 0;
 
       document.getElementById("periodRangeTitle").textContent = rangeStr;
-      document.getElementById("periodTypeSubtitle").textContent = labelStr;
+      document.getElementById("periodTypeSubtitle").textContent = rate > 0
+        ? `${labelStr} • ${formatCurrency(rate)} / hr extra`
+        : labelStr;
       document.getElementById("settingsPeriodSummary").textContent = labelStr;
+      document.getElementById("settingsRateSummary").textContent = rate > 0
+        ? `${formatCurrency(rate)} / hora`
+        : "Sin tarifa definida";
 
       const badge = document.getElementById("periodStatusBadge");
       badge.classList.remove("past");
@@ -2509,7 +2742,7 @@
     }
 
     /* =========================================================
-       POP-UP DE CONFIGURACIÓN DE PERIODO
+       POP-UP DE CONFIGURACIÓN DE PERIODO Y VALOR HORA EXTRA
        ========================================================= */
     let draftPeriodConfig = { ...state.periodConfig };
 
@@ -2527,15 +2760,22 @@
       document.getElementById("customDaysInput").value = draftPeriodConfig.customDays || 15;
       document.getElementById("periodAnchorInput").value = draftPeriodConfig.anchorDate || getDefaultMondayAnchor();
 
+      const rateVal = Number(draftPeriodConfig.hourlyRate) || 0;
       const { startDate, endDate } = computePeriodBounds(draftPeriodConfig, 0);
       document.getElementById("periodPreviewText").textContent = formatPeriodRange(startDate, endDate);
+      document.getElementById("ratePreviewText").textContent = `Tarifa: ${formatCurrency(rateVal)} por hora extra`;
     }
 
-    function openPeriodModal() {
+    function openPeriodModal(focusRate = false) {
       closeSettingsMenu();
       draftPeriodConfig = { ...state.periodConfig };
+      const rateInput = document.getElementById("hourlyRateInput");
+      rateInput.value = draftPeriodConfig.hourlyRate > 0 ? draftPeriodConfig.hourlyRate : "";
       syncPeriodModalUI();
       document.getElementById("periodOverlay").classList.remove("hidden");
+      if (focusRate) {
+        setTimeout(() => rateInput.focus(), 120);
+      }
     }
 
     function closePeriodModal() {
@@ -2561,7 +2801,15 @@
       }
     });
 
-    document.getElementById("openPeriodSettingsBtn").addEventListener("click", openPeriodModal);
+    document.getElementById("hourlyRateInput").addEventListener("input", (e) => {
+      const parsed = parseFloat(e.target.value);
+      draftPeriodConfig.hourlyRate = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      syncPeriodModalUI();
+    });
+
+    document.getElementById("openPeriodSettingsBtn").addEventListener("click", () => openPeriodModal(false));
+    document.getElementById("openRateSettingsBtn").addEventListener("click", () => openPeriodModal(true));
+    document.getElementById("moneyStatCard").addEventListener("click", () => openPeriodModal(true));
 
     document.getElementById("periodForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2569,10 +2817,14 @@
       saveBtn.disabled = true;
       saveBtn.textContent = "Guardando...";
 
+      const parsedRate = parseFloat(document.getElementById("hourlyRateInput").value);
+      const cleanRate = Number.isFinite(parsedRate) && parsedRate >= 0 ? Number(parsedRate.toFixed(2)) : 0;
+
       const cleanConfig = {
         type: draftPeriodConfig.type,
         customDays: Math.max(1, parseInt(document.getElementById("customDaysInput").value, 10) || 15),
         anchorDate: document.getElementById("periodAnchorInput").value || getDefaultMondayAnchor(),
+        hourlyRate: cleanRate,
         configuredAt: new Date().toISOString()
       };
 
@@ -2591,10 +2843,10 @@
       }
 
       saveBtn.disabled = false;
-      saveBtn.textContent = "Guardar periodo";
+      saveBtn.textContent = "Guardar configuración";
       closePeriodModal();
       renderAll();
-      setSyncStatus("ok", "Periodo guardado", true);
+      setSyncStatus("ok", "Periodo y tarifa guardados", true);
     });
 
     // Controles de navegación entre periodos
@@ -2700,23 +2952,6 @@
       box.className = "auth-feedback" + (type ? ` ${type}` : "");
     }
 
-    let statusResetTimer;
-    function setSyncStatus(status, text, autoRevert = false) {
-      const badge = document.getElementById("saveBadge");
-      const label = document.getElementById("saveText");
-      badge.className = "save-badge";
-      if (status === "syncing") badge.classList.add("syncing");
-      if (status === "error") badge.classList.add("error");
-      label.textContent = text;
-
-      clearTimeout(statusResetTimer);
-      if (autoRevert) {
-        statusResetTimer = setTimeout(() => {
-          setSyncStatus("ok", "Sincronizado en la nube");
-        }, 2400);
-      }
-    }
-
     async function onUserAuthenticated(user) {
       currentUser = user;
       const fullName = user.user_metadata?.full_name || "";
@@ -2727,7 +2962,6 @@
       document.getElementById("userAvatarInitial").textContent = initial;
       document.getElementById("authOverlay").classList.add("hidden");
 
-      // Verificar si la cuenta ya tiene un periodo laboral configurado
       const remotePeriod = user.user_metadata?.work_period;
       let localPeriod = null;
       try {
@@ -2742,20 +2976,21 @@
         state.periodConfig = {
           type: savedPeriod.type,
           customDays: savedPeriod.customDays || 15,
-          anchorDate: savedPeriod.anchorDate || getDefaultMondayAnchor()
+          anchorDate: savedPeriod.anchorDate || getDefaultMondayAnchor(),
+          hourlyRate: Number(savedPeriod.hourlyRate) || 0
         };
         state.periodOffset = 0;
         state.filterByPeriod = true;
       } else {
-        // Primera vez en cuenta nueva o cuenta existente sin periodo configurado -> abrir pop-up una sola vez
         state.periodConfig = {
           type: "weekly",
           customDays: 15,
-          anchorDate: getDefaultMondayAnchor()
+          anchorDate: getDefaultMondayAnchor(),
+          hourlyRate: 0
         };
         state.periodOffset = 0;
         state.filterByPeriod = true;
-        openPeriodModal();
+        openPeriodModal(false);
       }
 
       await loadRecordsFromCloud();
@@ -2890,26 +3125,42 @@
     }
 
     /* =========================================================
-       CÁLCULO DE HORAS Y DÍAS DEL PERIODO SELECCIONADO
+       CÁLCULO DE HORAS, DÍAS Y MONTO ($) SEGÚN PERIODO / MES / AÑO
        ========================================================= */
-    function updatePeriodCounters() {
-      const { startDate, endDate } = computePeriodBounds(state.periodConfig, state.periodOffset);
-      const periodDates = getPeriodDateList(startDate, endDate);
+    function updateStatsCounters() {
+      const targetDates = buildDateObjectsForTable();
+      let totalHours = 0;
+      let filledCount = 0;
 
-      let periodHours = 0;
-      let periodFilledCount = 0;
-
-      periodDates.forEach((dateObj) => {
+      targetDates.forEach((dateObj) => {
         const key = dateToIso(dateObj);
         const rec = state.records[key];
         if (rec && (rec.hora.trim() || rec.actividad.trim())) {
-          periodFilledCount++;
-          periodHours += parseHours(rec.hora);
+          filledCount++;
+          totalHours += parseHours(rec.hora);
         }
       });
 
-      document.getElementById("totalHours").textContent = `${Number(periodHours.toFixed(2))} hrs`;
-      document.getElementById("totalEntries").textContent = periodFilledCount;
+      const rate = Number(state.periodConfig.hourlyRate) || 0;
+      const totalMoney = totalHours * rate;
+
+      let scopeTag = "Periodo";
+      if (!state.filterByPeriod) {
+        scopeTag = state.selectedMonth === "all"
+          ? `Año ${state.year}`
+          : MESES[state.selectedMonth];
+      }
+
+      document.getElementById("hoursStatLabel").textContent = `Horas (${scopeTag})`;
+      document.getElementById("entriesStatLabel").textContent = `Días (${scopeTag})`;
+      document.getElementById("moneyStatLabel").textContent = `Monto (${scopeTag})`;
+
+      document.getElementById("totalHours").textContent = `${Number(totalHours.toFixed(2))} hrs`;
+      document.getElementById("totalEntries").textContent = filledCount;
+      document.getElementById("totalMoney").textContent = formatCurrency(totalMoney);
+      document.getElementById("hourlyRateHint").textContent = rate > 0
+        ? `Tarifa: ${formatCurrency(rate)} / hr`
+        : "Configurar tarifa ›";
     }
 
     function buildDateObjectsForTable() {
@@ -3026,7 +3277,7 @@
         tbody.appendChild(emptyRow);
       }
 
-      updatePeriodCounters();
+      updateStatsCounters();
     }
 
     function updateRecord(key, field, value, rowElement) {
@@ -3047,7 +3298,7 @@
       }
 
       queueCloudSync(key);
-      updatePeriodCounters();
+      updateStatsCounters();
       renderMonthTabs();
     }
 
@@ -3098,9 +3349,14 @@
           : `${MESES[state.selectedMonth]} ${state.year}`;
       }
 
+      const rate = Number(state.periodConfig.hourlyRate) || 0;
+      const totalMoney = totalHours * rate;
+
       return {
         items,
         totalHours: Number(totalHours.toFixed(2)),
+        totalMoney,
+        hourlyRate: rate,
         periodLabel
       };
     }
@@ -3161,7 +3417,7 @@
     }
 
     function exportToPDF() {
-      const { items, totalHours, periodLabel } = getSelectedRecords();
+      const { items, totalHours, totalMoney, hourlyRate, periodLabel } = getSelectedRecords();
 
       if (items.length === 0) {
         setSyncStatus("error", "Sin datos en la vista", true);
@@ -3186,7 +3442,8 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.setTextColor(100, 105, 115);
-      doc.text(`${periodLabel}   |   Registros: ${items.length}   |   Total: ${totalHours} hrs`, 14, 27);
+      const moneySegment = hourlyRate > 0 ? `   |   Monto: ${formatCurrency(totalMoney)}` : "";
+      doc.text(`${periodLabel}   |   Registros: ${items.length}   |   Total: ${totalHours} hrs${moneySegment}`, 14, 27);
       if (userLabel && userLabel !== "—") {
         doc.text(`Usuario: ${userLabel}`, 14, 32.5);
       }
@@ -3233,7 +3490,7 @@
     }
 
     async function copySelectedToClipboard() {
-      const { items, totalHours, periodLabel } = getSelectedRecords();
+      const { items, totalHours, totalMoney, hourlyRate, periodLabel } = getSelectedRecords();
 
       if (items.length === 0) {
         setSyncStatus("error", "Sin datos para copiar", true);
@@ -3246,7 +3503,8 @@
         return `• ${item.diaLabel} de ${mesLower}: ${parts}`;
       });
 
-      const textOutput = `Registro de Actividades (${periodLabel} • Total: ${totalHours} hrs)\n${lines.join("\n")}`;
+      const moneyText = hourlyRate > 0 ? ` • Monto: ${formatCurrency(totalMoney)}` : "";
+      const textOutput = `Registro de Actividades (${periodLabel} • Total: ${totalHours} hrs${moneyText})\n${lines.join("\n")}`;
 
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -3439,37 +3697,6 @@
       state.onlyFilled = !state.onlyFilled;
       e.target.classList.toggle("active", state.onlyFilled);
       renderTable();
-    });
-
-    document.getElementById("resetExamplesBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      setSyncStatus("syncing", "Guardando ejemplos...");
-
-      const payload = Object.entries(EJEMPLOS_INICIALES).map(([fecha, val]) => ({
-        user_id: currentUser.id,
-        fecha,
-        hora: val.hora,
-        actividad: val.actividad,
-        updated_at: new Date().toISOString()
-      }));
-
-      const { error } = await sb
-        .from("actividades")
-        .upsert(payload, { onConflict: "user_id,fecha" });
-
-      if (error) {
-        console.error(error);
-        setSyncStatus("error", "Error al cargar ejemplos");
-        return;
-      }
-
-      state.records = { ...state.records, ...EJEMPLOS_INICIALES };
-      state.year = 2026;
-      state.selectedMonth = 10;
-      state.filterByPeriod = false;
-      document.getElementById("yearSelect").value = "2026";
-      setSyncStatus("ok", "Sincronizado en la nube");
-      renderAll();
     });
 
     async function init() {

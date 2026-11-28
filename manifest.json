@@ -5,9 +5,10 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#040508",
-  "theme_color": "#0A84FF",
+  "theme_color": "#040508",
   "icons": [
     {
       "src": "./icon.svg",

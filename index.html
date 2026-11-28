@@ -2,29 +2,46 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bitácora Anual de Actividades</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230A84FF'/><stop offset='100%' stop-color='%235E5CE6'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 52 L44 66 L72 36' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
-      /* Paleta Spatial / Liquid Glass iOS */
+      /* =========================================================
+         TEMA OSCURO (ORIGINAL INTACTO)
+         ========================================================= */
       --bg-canvas: #040508;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #0d1224 0%, #040508 75%);
       --glass-surface: rgba(24, 26, 36, 0.58);
       --glass-surface-elevated: rgba(34, 37, 52, 0.68);
+      --glass-menu: rgba(24, 27, 40, 0.88);
       --glass-hover: rgba(255, 255, 255, 0.065);
       --glass-input: rgba(12, 14, 22, 0.55);
+      --glass-input-hover: rgba(20, 23, 35, 0.72);
       --glass-input-focus: rgba(16, 19, 30, 0.85);
+      --thead-bg: rgba(18, 20, 30, 0.84);
+      --island-bg: rgba(14, 18, 26, 0.82);
+      --modal-backdrop: rgba(4, 5, 10, 0.72);
+      --modal-card: rgba(28, 30, 42, 0.72);
+      --segmented-bg: rgba(10, 12, 18, 0.65);
+      --segmented-active: rgba(255, 255, 255, 0.15);
 
       /* Bordes especulares tipo cristal */
       --rim-border: rgba(255, 255, 255, 0.11);
+      --rim-border-strong: rgba(255, 255, 255, 0.16);
       --rim-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
       --rim-highlight-subtle: inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+      --card-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.55);
+      --table-shadow: 0 24px 54px -14px rgba(0, 0, 0, 0.65);
 
       /* Tipografía Apple */
       --text-primary: #F5F5F7;
       --text-secondary: rgba(235, 235, 245, 0.64);
       --text-tertiary: rgba(235, 235, 245, 0.36);
+      --title-gradient: linear-gradient(180deg, #FFFFFF 20%, rgba(255, 255, 255, 0.72) 100%);
 
       /* Colores de sistema iOS */
       --ios-blue: #0A84FF;
@@ -36,7 +53,37 @@
       --ios-orange: #FF9F0A;
       --ios-orange-soft: rgba(255, 159, 10, 0.16);
       --ios-red: #FF453A;
+      --ios-red-text: #FF6961;
       --ios-red-soft: rgba(255, 69, 58, 0.16);
+
+      /* Elementos internos */
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-hover: rgba(255, 255, 255, 0.13);
+      --tab-bg: rgba(255, 255, 255, 0.04);
+      --tab-hover: rgba(255, 255, 255, 0.1);
+      --tab-count-bg: rgba(0, 0, 0, 0.26);
+      --tab-count-color: #ffffff;
+      --row-border: rgba(255, 255, 255, 0.055);
+      --weekend-bg: rgba(255, 255, 255, 0.012);
+      --active-row-bg: linear-gradient(90deg, rgba(10, 132, 255, 0.11) 0%, rgba(94, 92, 230, 0.05) 100%);
+      --active-row-hover: linear-gradient(90deg, rgba(10, 132, 255, 0.17) 0%, rgba(94, 92, 230, 0.09) 100%);
+      --day-num-bg: rgba(255, 255, 255, 0.08);
+      --day-num-color: #64D2FF;
+      --toggle-active-bg: rgba(10, 132, 255, 0.22);
+      --toggle-active-color: #64D2FF;
+      --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+      --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+
+      /* Orbes ambientales */
+      --orb-1-color: #0A84FF;
+      --orb-2-color: #5E5CE6;
+      --orb-3-color: #32ADE6;
+      --orb-opacity: 0.42;
+      --orb-3-opacity: 0.2;
+
+      /* Iconos SVG embebidos */
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.75)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='rgba(235,235,245,0.45)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
 
       /* Curvas de física tipo resorte (iOS Spring) */
       --spring-snappy: cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -50,6 +97,87 @@
       --radius-sm: 10px;
     }
 
+    /* =========================================================
+       TEMA CLARO iOS LIQUID GLASS
+       ========================================================= */
+    [data-theme="light"] {
+      --bg-canvas: #EEF2F8;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #FFFFFF 0%, #EBF0F8 55%, #E3EAF5 100%);
+      --glass-surface: rgba(255, 255, 255, 0.64);
+      --glass-surface-elevated: rgba(255, 255, 255, 0.82);
+      --glass-menu: rgba(255, 255, 255, 0.88);
+      --glass-hover: rgba(0, 122, 255, 0.05);
+      --glass-input: rgba(255, 255, 255, 0.62);
+      --glass-input-hover: rgba(255, 255, 255, 0.85);
+      --glass-input-focus: rgba(255, 255, 255, 0.96);
+      --thead-bg: rgba(248, 250, 254, 0.86);
+      --island-bg: rgba(255, 255, 255, 0.86);
+      --modal-backdrop: rgba(226, 232, 244, 0.65);
+      --modal-card: rgba(255, 255, 255, 0.82);
+      --segmented-bg: rgba(118, 118, 128, 0.12);
+      --segmented-active: #FFFFFF;
+
+      /* Refracción y bordes especulares claros */
+      --rim-border: rgba(255, 255, 255, 0.85);
+      --rim-border-strong: rgba(0, 0, 0, 0.08);
+      --rim-highlight:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+      --rim-highlight-subtle:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+      --card-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.10);
+      --table-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.12);
+
+      /* Tipografía Apple Light */
+      --text-primary: #1D1D1F;
+      --text-secondary: rgba(29, 29, 31, 0.62);
+      --text-tertiary: rgba(29, 29, 31, 0.38);
+      --title-gradient: linear-gradient(180deg, #1D1D1F 20%, rgba(29, 29, 31, 0.72) 100%);
+
+      /* Colores de sistema iOS Light */
+      --ios-blue: #007AFF;
+      --ios-blue-hover: #0066D6;
+      --ios-blue-glow: rgba(0, 122, 255, 0.26);
+      --ios-indigo: #5856D6;
+      --ios-green: #169C3E;
+      --ios-green-soft: rgba(52, 199, 89, 0.16);
+      --ios-orange: #D97706;
+      --ios-orange-soft: rgba(255, 149, 0, 0.16);
+      --ios-red: #E11D48;
+      --ios-red-text: #D70015;
+      --ios-red-soft: rgba(255, 59, 48, 0.13);
+
+      /* Elementos internos Light */
+      --btn-bg: rgba(255, 255, 255, 0.72);
+      --btn-hover: rgba(255, 255, 255, 0.95);
+      --tab-bg: rgba(118, 118, 128, 0.08);
+      --tab-hover: rgba(118, 118, 128, 0.15);
+      --tab-count-bg: rgba(0, 0, 0, 0.08);
+      --tab-count-color: #1D1D1F;
+      --row-border: rgba(15, 23, 42, 0.06);
+      --weekend-bg: rgba(15, 23, 42, 0.018);
+      --active-row-bg: linear-gradient(90deg, rgba(0, 122, 255, 0.09) 0%, rgba(88, 86, 214, 0.04) 100%);
+      --active-row-hover: linear-gradient(90deg, rgba(0, 122, 255, 0.14) 0%, rgba(88, 86, 214, 0.07) 100%);
+      --day-num-bg: rgba(0, 122, 255, 0.10);
+      --day-num-color: #007AFF;
+      --toggle-active-bg: rgba(0, 122, 255, 0.14);
+      --toggle-active-color: #007AFF;
+      --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+      --scrollbar-thumb-hover: rgba(15, 23, 42, 0.32);
+
+      /* Orbes ambientales pastel */
+      --orb-1-color: #60A5FA;
+      --orb-2-color: #A78BFA;
+      --orb-3-color: #38BDF8;
+      --orb-opacity: 0.38;
+      --orb-3-opacity: 0.26;
+
+      /* Iconos SVG oscuros para tema claro */
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(29,29,31,0.75)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='rgba(29,29,31,0.45)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -57,17 +185,22 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
-      min-height: 100vh;
-      padding: 32px 20px 72px;
+      min-height: 100dvh;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(72px, env(safe-area-inset-bottom));
       line-height: 1.48;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      overflow-x: hidden;
       position: relative;
+      transition: background-color 0.4s var(--spring-smooth), color 0.3s ease;
     }
 
     /* Fondo ambiental dinámico con orbes de luz líquida */
@@ -77,21 +210,23 @@
       z-index: -1;
       overflow: hidden;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 0%, #0d1224 0%, #040508 75%);
+      background: var(--bg-gradient);
+      transition: background 0.45s ease;
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
       filter: blur(110px);
-      opacity: 0.42;
+      opacity: var(--orb-opacity);
       will-change: transform;
+      transition: background 0.45s ease, opacity 0.45s ease;
     }
 
     .orb-1 {
       width: 540px;
       height: 540px;
-      background: radial-gradient(circle, var(--ios-blue), transparent 70%);
+      background: radial-gradient(circle, var(--orb-1-color), transparent 70%);
       top: -160px;
       right: -80px;
       animation: floatOrbOne 18s ease-in-out infinite alternate;
@@ -100,7 +235,7 @@
     .orb-2 {
       width: 480px;
       height: 480px;
-      background: radial-gradient(circle, var(--ios-indigo), transparent 70%);
+      background: radial-gradient(circle, var(--orb-2-color), transparent 70%);
       bottom: -140px;
       left: -100px;
       animation: floatOrbTwo 22s ease-in-out infinite alternate;
@@ -109,10 +244,10 @@
     .orb-3 {
       width: 360px;
       height: 360px;
-      background: radial-gradient(circle, #32ADE6, transparent 70%);
+      background: radial-gradient(circle, var(--orb-3-color), transparent 70%);
       top: 42%;
       left: 48%;
-      opacity: 0.2;
+      opacity: var(--orb-3-opacity);
       animation: floatOrbThree 26s ease-in-out infinite alternate;
     }
 
@@ -158,7 +293,6 @@
       margin: 0 auto;
     }
 
-    /* Utilidad hidden compatible con JS */
     .hidden {
       display: none;
     }
@@ -169,7 +303,7 @@
     .auth-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 5, 10, 0.72);
+      background: var(--modal-backdrop);
       backdrop-filter: blur(24px) saturate(160%);
       -webkit-backdrop-filter: blur(24px) saturate(160%);
       display: flex;
@@ -190,13 +324,13 @@
     }
 
     .auth-card {
-      background: rgba(28, 30, 42, 0.72);
+      background: var(--modal-card);
       backdrop-filter: blur(36px) saturate(210%);
       -webkit-backdrop-filter: blur(36px) saturate(210%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--rim-border-strong);
       box-shadow:
         var(--rim-highlight),
-        0 32px 64px -16px rgba(0, 0, 0, 0.75);
+        0 32px 64px -16px rgba(0, 0, 0, 0.38);
       border-radius: var(--radius-xl);
       padding: 34px 30px;
       width: 100%;
@@ -210,12 +344,11 @@
       opacity: 0;
     }
 
-    /* Control Segmentado estilo iOS */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: rgba(10, 12, 18, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--segmented-bg);
+      border: 1px solid var(--rim-border);
       border-radius: 999px;
       padding: 4px;
       margin-bottom: 24px;
@@ -247,11 +380,11 @@
     }
 
     .auth-tab.active {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
+      background: var(--segmented-active);
+      color: var(--text-primary);
       box-shadow:
         inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
-        0 4px 12px rgba(0, 0, 0, 0.3);
+        0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
     .auth-card h2 {
@@ -259,7 +392,7 @@
       font-weight: 700;
       letter-spacing: -0.025em;
       margin-bottom: 6px;
-      color: #ffffff;
+      color: var(--text-primary);
     }
 
     .auth-card p {
@@ -329,6 +462,7 @@
       width: 100%;
       background: var(--glass-input);
       border: 1px solid var(--rim-border);
+      box-shadow: var(--rim-highlight-subtle);
       color: var(--text-primary);
       padding: 12px 14px;
       border-radius: var(--radius-md);
@@ -357,7 +491,7 @@
     }
 
     .auth-feedback.error {
-      color: #FF6961;
+      color: var(--ios-red-text);
     }
 
     .auth-feedback.success {
@@ -372,7 +506,7 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       margin-bottom: 24px;
       animation: panelEnter 0.55s var(--spring-smooth) both;
     }
@@ -381,7 +515,7 @@
       font-size: 1.95rem;
       font-weight: 700;
       letter-spacing: -0.03em;
-      background: linear-gradient(180deg, #FFFFFF 20%, rgba(255, 255, 255, 0.72) 100%);
+      background: var(--title-gradient);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -397,22 +531,26 @@
     }
 
     .user-pill {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--btn-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--rim-border);
       box-shadow: var(--rim-highlight-subtle);
       color: var(--text-primary);
       padding: 3px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .stats-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
     }
 
@@ -423,10 +561,10 @@
       border: 1px solid var(--rim-border);
       box-shadow:
         var(--rim-highlight),
-        0 12px 28px -8px rgba(0, 0, 0, 0.45);
+        0 12px 28px -8px rgba(0, 0, 0, 0.18);
       border-radius: var(--radius-lg);
-      padding: 11px 18px;
-      min-width: 142px;
+      padding: 10px 16px;
+      min-width: 136px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -439,7 +577,7 @@
     }
 
     .stat-label {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -447,11 +585,18 @@
     }
 
     .stat-value {
-      font-size: 1.28rem;
+      font-size: 1.24rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--text-primary);
       font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Dynamic Island Sync Capsule */
@@ -463,33 +608,27 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--ios-green);
-      background: rgba(14, 18, 26, 0.82);
+      background: var(--island-bg);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(48, 209, 88, 0.28);
+      border: 1px solid rgba(48, 209, 88, 0.32);
       box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-        0 8px 24px rgba(0, 0, 0, 0.45);
-      padding: 10px 16px;
+        var(--rim-highlight-subtle),
+        0 8px 24px rgba(0, 0, 0, 0.14);
+      padding: 10px 15px;
       border-radius: 999px;
       transition: all 0.4s var(--spring-snappy);
     }
 
     .save-badge.syncing {
       color: var(--ios-orange);
-      border-color: rgba(255, 159, 10, 0.38);
+      border-color: rgba(255, 159, 10, 0.42);
       transform: scale(1.03);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-        0 8px 24px rgba(255, 159, 10, 0.18);
     }
 
     .save-badge.error {
       color: var(--ios-red);
-      border-color: rgba(255, 69, 58, 0.38);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-        0 8px 24px rgba(255, 69, 58, 0.2);
+      border-color: rgba(255, 69, 58, 0.42);
     }
 
     .dot {
@@ -498,12 +637,30 @@
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 10px currentColor;
+      flex-shrink: 0;
       animation: pulseDot 2.2s ease-in-out infinite;
     }
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* Botón de Tema Claro / Oscuro */
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+    }
+
+    .btn-theme svg {
+      transition: transform 0.45s var(--spring-snappy);
+    }
+
+    .btn-theme:hover svg {
+      transform: rotate(22deg) scale(1.08);
     }
 
     /* =========================================================
@@ -516,11 +673,13 @@
       border: 1px solid var(--rim-border);
       box-shadow:
         var(--rim-highlight),
-        0 20px 44px -12px rgba(0, 0, 0, 0.55);
+        var(--card-shadow);
       border-radius: var(--radius-xl);
       padding: 18px 20px;
       margin-bottom: 20px;
       animation: panelEnter 0.6s var(--spring-smooth) 0.06s both;
+      position: relative;
+      z-index: 20;
     }
 
     .toolbar {
@@ -549,6 +708,7 @@
       font-size: 0.9rem;
       font-family: inherit;
       outline: none;
+      min-height: 40px;
       transition: all 0.25s var(--spring-smooth);
     }
 
@@ -558,14 +718,14 @@
       padding-right: 36px;
       font-weight: 600;
       cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.75)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: var(--select-chevron);
       background-repeat: no-repeat;
       background-position: right 13px center;
     }
 
     select:hover, .search-input:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      background-color: rgba(20, 23, 35, 0.72);
+      border-color: var(--rim-border-strong);
+      background-color: var(--glass-input-hover);
     }
 
     select:focus, .search-input:focus {
@@ -575,10 +735,10 @@
     }
 
     .search-input {
-      min-width: 265px;
+      min-width: 260px;
       border-radius: 999px;
       padding-left: 38px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='rgba(235,235,245,0.45)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+      background-image: var(--search-icon);
       background-repeat: no-repeat;
       background-position: 14px center;
     }
@@ -589,7 +749,7 @@
 
     /* Botones táctiles iOS */
     .btn {
-      background: rgba(255, 255, 255, 0.07);
+      background: var(--btn-bg);
       color: var(--text-primary);
       border: 1px solid var(--rim-border);
       box-shadow: var(--rim-highlight-subtle);
@@ -600,12 +760,17 @@
       font-family: inherit;
       letter-spacing: -0.01em;
       cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       transition: all 0.3s var(--spring-snappy);
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.13);
-      border-color: rgba(255, 255, 255, 0.22);
+      background: var(--btn-hover);
+      border-color: var(--rim-border-strong);
       transform: translateY(-1px);
     }
 
@@ -641,23 +806,153 @@
     }
 
     .btn-toggle.active {
-      background: rgba(10, 132, 255, 0.22);
-      border-color: rgba(10, 132, 255, 0.55);
-      color: #64D2FF;
+      background: var(--toggle-active-bg);
+      border-color: rgba(10, 132, 255, 0.5);
+      color: var(--toggle-active-color);
       box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
-        0 4px 16px rgba(10, 132, 255, 0.22);
+        var(--rim-highlight-subtle),
+        0 4px 16px rgba(10, 132, 255, 0.18);
     }
 
     .btn-logout {
       background: var(--ios-red-soft);
-      color: #FF6961;
+      color: var(--ios-red-text);
       border-color: rgba(255, 69, 58, 0.28);
     }
 
     .btn-logout:hover {
-      background: rgba(255, 69, 58, 0.26);
+      background: rgba(255, 69, 58, 0.24);
       border-color: rgba(255, 69, 58, 0.45);
+    }
+
+    /* =========================================================
+       MENÚ DESPLEGABLE "EXPORTAR" (iOS LIQUID GLASS POPOVER)
+       ========================================================= */
+    .export-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-export .chevron-icon {
+      transition: transform 0.32s var(--spring-snappy);
+      opacity: 0.75;
+    }
+
+    .export-dropdown.open .btn-export .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .export-dropdown.open .btn-export {
+      border-color: var(--ios-blue);
+      box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.2);
+    }
+
+    .export-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 256px;
+      background: var(--glass-menu);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
+      border: 1px solid var(--rim-border-strong);
+      box-shadow:
+        var(--rim-highlight),
+        0 24px 48px -12px rgba(0, 0, 0, 0.42);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px) scale(0.94);
+      transform-origin: top right;
+      transition:
+        opacity 0.24s var(--spring-smooth),
+        transform 0.34s var(--spring-snappy),
+        visibility 0.24s;
+    }
+
+    .export-dropdown.open .export-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .export-option {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 10px 11px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.2s var(--spring-snappy);
+    }
+
+    .export-option:hover {
+      background: var(--glass-hover);
+    }
+
+    .export-option:active {
+      transform: scale(0.97);
+    }
+
+    .export-option + .export-option {
+      margin-top: 2px;
+    }
+
+    .export-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .export-badge-icon.csv {
+      background: var(--ios-green-soft);
+      color: var(--ios-green);
+      border: 1px solid rgba(48, 209, 88, 0.28);
+    }
+
+    .export-badge-icon.pdf {
+      background: var(--ios-red-soft);
+      color: var(--ios-red-text);
+      border: 1px solid rgba(255, 69, 58, 0.28);
+    }
+
+    .export-badge-icon.copy {
+      background: var(--toggle-active-bg);
+      color: var(--ios-blue);
+      border: 1px solid rgba(10, 132, 255, 0.28);
+    }
+
+    .export-option-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .export-option-text strong {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .export-option-text small {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
     /* Pestañas de Meses estilo iOS Pills */
@@ -666,11 +961,11 @@
       flex-wrap: wrap;
       gap: 7px;
       padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--row-border);
     }
 
     .month-tab {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--tab-bg);
       border: 1px solid transparent;
       color: var(--text-secondary);
       padding: 7px 14px;
@@ -682,12 +977,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.3s var(--spring-snappy);
     }
 
     .month-tab:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
+      background: var(--tab-hover);
+      color: var(--text-primary);
       transform: translateY(-1px);
     }
 
@@ -710,9 +1007,14 @@
       font-weight: 700;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.26);
-      color: #ffffff;
+      background: var(--tab-count-bg);
+      color: var(--tab-count-color);
       font-variant-numeric: tabular-nums;
+    }
+
+    .month-tab.active .tab-count {
+      background: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
     }
 
     /* =========================================================
@@ -725,10 +1027,12 @@
       border: 1px solid var(--rim-border);
       box-shadow:
         var(--rim-highlight),
-        0 24px 54px -14px rgba(0, 0, 0, 0.65);
+        var(--table-shadow);
       border-radius: var(--radius-xl);
       overflow: hidden;
       animation: panelEnter 0.65s var(--spring-smooth) 0.12s both;
+      position: relative;
+      z-index: 10;
     }
 
     .table-scroll {
@@ -748,7 +1052,7 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(18, 20, 30, 0.84);
+      background: var(--thead-bg);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       color: var(--text-secondary);
@@ -757,11 +1061,11 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       padding: 15px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--row-border);
     }
 
     tbody tr {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      border-bottom: 1px solid var(--row-border);
       transition: background-color 0.2s var(--ease-out-ios);
       animation: rowSlideIn 0.28s var(--spring-smooth) both;
     }
@@ -775,15 +1079,15 @@
     }
 
     tbody tr.weekend {
-      background-color: rgba(255, 255, 255, 0.012);
+      background-color: var(--weekend-bg);
     }
 
     tbody tr.has-data {
-      background: linear-gradient(90deg, rgba(10, 132, 255, 0.11) 0%, rgba(94, 92, 230, 0.05) 100%);
+      background: var(--active-row-bg);
     }
 
     tbody tr.has-data:hover {
-      background: linear-gradient(90deg, rgba(10, 132, 255, 0.17) 0%, rgba(94, 92, 230, 0.09) 100%);
+      background: var(--active-row-hover);
     }
 
     td {
@@ -814,9 +1118,9 @@
       align-items: center;
       justify-content: center;
       min-width: 30px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #64D2FF;
+      background: var(--day-num-bg);
+      border: 1px solid var(--rim-border);
+      color: var(--day-num-color);
       font-size: 0.79rem;
       font-weight: 700;
       padding: 2px 8px;
@@ -826,8 +1130,8 @@
     }
 
     .has-data .day-num {
-      background: rgba(10, 132, 255, 0.25);
-      border-color: rgba(10, 132, 255, 0.4);
+      background: var(--ios-blue);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #ffffff;
     }
 
@@ -867,8 +1171,8 @@
     }
 
     .cell-input:hover {
-      background: rgba(255, 255, 255, 0.045);
-      border-color: rgba(255, 255, 255, 0.09);
+      background: var(--glass-hover);
+      border-color: var(--rim-border);
     }
 
     .cell-input:focus {
@@ -885,16 +1189,16 @@
     }
 
     .clear-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--btn-bg);
       border: 1px solid transparent;
       color: var(--text-secondary);
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       border-radius: 50%;
       opacity: 0;
       transform: scale(0.8);
@@ -910,7 +1214,7 @@
     .clear-btn:hover {
       background: var(--ios-red-soft);
       border-color: rgba(255, 69, 58, 0.35);
-      color: #FF6961;
+      color: var(--ios-red-text);
       transform: scale(1.1);
     }
 
@@ -936,31 +1240,230 @@
     }
 
     .table-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.16);
+      background: var(--scrollbar-thumb);
       border-radius: 999px;
     }
 
     .table-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.28);
+      background: var(--scrollbar-thumb-hover);
     }
 
-    /* Adaptación móvil */
-    @media (max-width: 680px) {
+    /* =========================================================
+       OPTIMIZACIÓN 100% RESPONSIVE PARA DISPOSITIVOS MÓVILES
+       ========================================================= */
+    @media (max-width: 768px) {
       body {
-        padding: 18px 12px 48px;
+        padding: max(18px, env(safe-area-inset-top)) 14px max(54px, env(safe-area-inset-bottom));
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 18px;
       }
 
       .title-group h1 {
-        font-size: 1.5rem;
+        font-size: 1.55rem;
       }
 
-      .search-input {
-        min-width: 100%;
+      .stats-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
       }
 
       .stat-card {
+        min-width: 0;
+        padding: 10px 14px;
+      }
+
+      .header-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .save-badge {
         flex: 1;
-        min-width: 120px;
+        justify-content: center;
+        padding: 9px 12px;
+        font-size: 0.79rem;
+      }
+
+      .controls-panel {
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .toolbar-left, .toolbar-right {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .search-input {
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
+        font-size: 16px; /* Evita auto-zoom en iOS Safari */
+      }
+
+      select {
+        font-size: 16px;
+        width: 100%;
+      }
+
+      .export-dropdown {
+        width: 100%;
+      }
+
+      .btn-export {
+        width: 100%;
+      }
+
+      .export-menu {
+        left: 0;
+        right: auto;
+        width: 245px;
+        transform-origin: top left;
+      }
+
+      /* Carrusel horizontal táctil estilo iOS para los meses */
+      .month-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        margin: 0 -4px;
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      .month-tabs::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .table-card {
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+
+      .table-scroll {
+        max-height: none;
+        overflow: visible;
+      }
+
+      table, thead, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      /* Cada día se convierte en una tarjeta Liquid Glass táctil */
+      tbody tr {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+          "dia mes accion"
+          "hora hora hora"
+          "act act act";
+        align-items: center;
+        gap: 8px;
+        background: var(--glass-surface);
+        backdrop-filter: blur(26px) saturate(185%);
+        -webkit-backdrop-filter: blur(26px) saturate(185%);
+        border: 1px solid var(--rim-border);
+        box-shadow: var(--rim-highlight), 0 10px 24px -10px rgba(0, 0, 0, 0.22);
+        border-radius: 20px;
+        padding: 13px 14px;
+        margin-bottom: 10px;
+      }
+
+      tbody tr.weekend {
+        background: var(--glass-surface);
+      }
+
+      tbody tr.has-data {
+        background: var(--glass-surface-elevated);
+        border-color: rgba(10, 132, 255, 0.35);
+      }
+
+      td {
+        padding: 0;
+      }
+
+      .col-dia {
+        grid-area: dia;
+        width: auto;
+      }
+
+      .day-pill {
+        min-width: 0;
+      }
+
+      .col-mes {
+        grid-area: mes;
+        width: auto;
+        font-size: 0.84rem;
+      }
+
+      .col-accion {
+        grid-area: accion;
+        width: auto;
+        text-align: right;
+      }
+
+      tr.has-data .clear-btn {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .col-hora {
+        grid-area: hora;
+        width: 100%;
+      }
+
+      .col-actividad {
+        grid-area: act;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .cell-input {
+        background: var(--glass-input);
+        border: 1px solid var(--rim-border);
+        padding: 10px 12px;
+        font-size: 16px; /* Evita zoom automático en iOS */
+        border-radius: 12px;
+      }
+
+      .auth-card {
+        padding: 26px 20px;
+        border-radius: 24px;
+      }
+
+      .form-group input {
+        font-size: 16px;
       }
     }
   </style>
@@ -985,19 +1488,16 @@
       <p id="authSubtitle">Ingresa con tu correo y contraseña para ver tu bitácora personal.</p>
 
       <form id="authForm">
-        <!-- Campo Nombre (solo en Crear cuenta) -->
         <div class="form-group hidden" id="nameGroup">
           <label for="nameInput">Tu nombre</label>
           <input type="text" id="nameInput" placeholder="Ej. Irving Adrian" />
         </div>
 
-        <!-- Campo Correo (Login, Registro y Olvidé contraseña) -->
         <div class="form-group" id="emailGroup">
           <label for="emailInput">Correo electrónico</label>
           <input type="email" id="emailInput" required placeholder="tu@correo.com" />
         </div>
 
-        <!-- Campo Contraseña (Login, Registro y Nueva contraseña) -->
         <div class="form-group" id="passwordGroup">
           <div class="label-row">
             <label for="passwordInput" id="passwordLabel">Contraseña</label>
@@ -1006,7 +1506,6 @@
           <input type="password" id="passwordInput" required minlength="6" placeholder="Mínimo 6 caracteres" />
         </div>
 
-        <!-- Confirmar Nueva Contraseña (solo en Restablecer contraseña) -->
         <div class="form-group hidden" id="confirmPasswordGroup">
           <label for="confirmPasswordInput">Confirmar nueva contraseña</label>
           <input type="password" id="confirmPasswordInput" minlength="6" placeholder="Repite tu nueva contraseña" />
@@ -1042,11 +1541,17 @@
           <span class="stat-label">Días con registro</span>
           <span class="stat-value" id="totalEntries">0</span>
         </div>
-        <div class="save-badge" id="saveBadge">
-          <span class="dot"></span>
-          <span id="saveText">Conectado</span>
+        <div class="header-actions">
+          <div class="save-badge" id="saveBadge">
+            <span class="dot"></span>
+            <span id="saveText">Conectado</span>
+          </div>
+          <button type="button" class="btn btn-theme" id="themeToggleBtn" title="Cambiar entre tema claro y oscuro">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">Claro</span>
+          </button>
+          <button class="btn btn-logout" id="logoutBtn" title="Cerrar sesión">Salir</button>
         </div>
-        <button class="btn btn-logout" id="logoutBtn" title="Cerrar sesión">Salir</button>
       </div>
     </header>
 
@@ -1060,18 +1565,49 @@
             <option value="2028">Año 2028</option>
           </select>
 
+          <button class="btn btn-toggle" id="onlyFilledBtn">Solo días con actividad</button>
+
           <input
             type="text"
             id="searchInput"
             class="search-input"
             placeholder="Buscar por actividad, día o mes..."
           />
-
-          <button class="btn btn-toggle" id="onlyFilledBtn">Solo días con actividad</button>
         </div>
 
         <div class="toolbar-right">
-          <button class="btn" id="exportCsvBtn">Exportar CSV</button>
+          <div class="export-dropdown" id="exportDropdown">
+            <button type="button" class="btn btn-export" id="exportBtn" aria-expanded="false" aria-haspopup="true">
+              <span>Exportar</span>
+              <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="export-menu" id="exportMenu" role="menu">
+              <button type="button" class="export-option" id="exportCsvOption" role="menuitem">
+                <span class="export-badge-icon csv">CSV</span>
+                <span class="export-option-text">
+                  <strong>Descargar CSV</strong>
+                  <small>Hoja de cálculo del año</small>
+                </span>
+              </button>
+              <button type="button" class="export-option" id="exportPdfOption" role="menuitem">
+                <span class="export-badge-icon pdf">PDF</span>
+                <span class="export-option-text">
+                  <strong>Tabla en PDF</strong>
+                  <small>Reporte de los datos visibles</small>
+                </span>
+              </button>
+              <button type="button" class="export-option" id="exportCopyOption" role="menuitem">
+                <span class="export-badge-icon copy">TXT</span>
+                <span class="export-option-text">
+                  <strong>Copiar al portapapeles</strong>
+                  <small>Texto listo para pegar</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <button class="btn" id="resetExamplesBtn" title="Insertar los 4 ejemplos en tu cuenta">Cargar ejemplos</button>
         </div>
       </div>
@@ -1100,6 +1636,7 @@
   <script>
     const SUPABASE_URL = "https://xgfzpmluupxfmraivitv.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_2np0PBiJkrgUGvkqm0sUqQ_T80Mqohs";
+    const THEME_STORAGE_KEY = "bitacora_ios_theme_v1";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1119,7 +1656,7 @@
       "2026-11-26": { hora: "2 horas", actividad: "vw cambio de monitores" }
     };
 
-    let authMode = "login"; // "login" | "register" | "forgot" | "recovery"
+    let authMode = "login";
     let currentUser = null;
     let isPasswordRecovery = window.location.hash.includes("type=recovery");
 
@@ -1133,6 +1670,30 @@
 
     const pendingTimers = {};
 
+    /* =========================================================
+       GESTIÓN DE TEMA CLARO / OSCURO
+       ========================================================= */
+    function applyTheme(theme) {
+      const isLight = theme === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+      document.getElementById("themeIcon").textContent = isLight ? "🌙" : "☀️";
+      document.getElementById("themeLabel").textContent = isLight ? "Oscuro" : "Claro";
+      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+      applyTheme(savedTheme);
+    }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+
+    /* =========================================================
+       AUTENTICACIÓN
+       ========================================================= */
     function setAuthMode(mode) {
       authMode = mode;
 
@@ -1209,13 +1770,21 @@
       box.className = "auth-feedback" + (type ? ` ${type}` : "");
     }
 
-    function setSyncStatus(status, text) {
+    let statusResetTimer;
+    function setSyncStatus(status, text, autoRevert = false) {
       const badge = document.getElementById("saveBadge");
       const label = document.getElementById("saveText");
       badge.className = "save-badge";
       if (status === "syncing") badge.classList.add("syncing");
       if (status === "error") badge.classList.add("error");
       label.textContent = text;
+
+      clearTimeout(statusResetTimer);
+      if (autoRevert) {
+        statusResetTimer = setTimeout(() => {
+          setSyncStatus("ok", "Sincronizado en la nube");
+        }, 2400);
+      }
     }
 
     async function onUserAuthenticated(user) {
@@ -1506,6 +2075,82 @@
       document.getElementById("totalEntries").textContent = viewFilledCount;
     }
 
+    /* =========================================================
+       OBTENER DATOS FILTRADOS DE LA SELECCIÓN ACTUAL
+       ========================================================= */
+    function getSelectedRecords() {
+      const monthsToScan = state.selectedMonth === "all"
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        : [state.selectedMonth];
+
+      const searchTerm = state.search.trim().toLowerCase();
+      const items = [];
+      let totalHours = 0;
+
+      monthsToScan.forEach((m) => {
+        const totalDays = getDaysInMonth(state.year, m);
+        const mesNombre = MESES[m];
+
+        for (let d = 1; d <= totalDays; d++) {
+          const key = formatKey(state.year, m, d);
+          const rec = state.records[key];
+          if (!rec || (!rec.hora.trim() && !rec.actividad.trim())) continue;
+
+          const dayName = DIAS_SEMANA[new Date(state.year, m, d).getDay()];
+
+          if (searchTerm) {
+            const searchableText = `${dayName} ${d} ${mesNombre} ${rec.hora} ${rec.actividad}`.toLowerCase();
+            if (!searchableText.includes(searchTerm)) continue;
+          }
+
+          totalHours += parseHours(rec.hora);
+          items.push({
+            dayName,
+            dayNum: d,
+            diaLabel: `${dayName} ${d}`,
+            mes: mesNombre,
+            year: state.year,
+            hora: rec.hora.trim(),
+            actividad: rec.actividad.trim()
+          });
+        }
+      });
+
+      const periodLabel = state.selectedMonth === "all"
+        ? `Año ${state.year}`
+        : `${MESES[state.selectedMonth]} ${state.year}`;
+
+      return {
+        items,
+        totalHours: Number(totalHours.toFixed(2)),
+        periodLabel
+      };
+    }
+
+    /* =========================================================
+       SUBMENÚ EXPORTAR (CSV / PDF / PORTAPAPELES)
+       ========================================================= */
+    const exportDropdown = document.getElementById("exportDropdown");
+    const exportBtn = document.getElementById("exportBtn");
+
+    function closeExportMenu() {
+      exportDropdown.classList.remove("open");
+      exportBtn.setAttribute("aria-expanded", "false");
+    }
+
+    exportBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = exportDropdown.classList.toggle("open");
+      exportBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!exportDropdown.contains(e.target)) {
+        closeExportMenu();
+      }
+    });
+
+    // Opción 1: Descargar CSV (idéntico al original)
     function exportToCSV() {
       const rows = [["DÍA", "MES", "AÑO", "HORA", "ACTIVIDAD"]];
 
@@ -1528,7 +2173,7 @@
       }
 
       if (rows.length === 1) {
-        alert("No hay actividades registradas en este año para exportar.");
+        setSyncStatus("error", "Sin registros en este año", true);
         return;
       }
 
@@ -1540,20 +2185,152 @@
       link.download = `actividades_${state.year}.csv`;
       link.click();
       URL.revokeObjectURL(url);
+      setSyncStatus("ok", "CSV descargado", true);
     }
+
+    // Opción 2: Descargar tabla en PDF
+    function exportToPDF() {
+      const { items, totalHours, periodLabel } = getSelectedRecords();
+
+      if (items.length === 0) {
+        setSyncStatus("error", "Sin datos en la vista", true);
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        setSyncStatus("error", "Error al cargar generador PDF", true);
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      const userLabel = document.getElementById("activeUserLabel").textContent || "";
+
+      // Encabezado ejecutivo limpio
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+      doc.setTextColor(29, 29, 31);
+      doc.text("Registro Anual de Actividades", 14, 20);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(100, 105, 115);
+      doc.text(`Periodo: ${periodLabel}   |   Registros: ${items.length}   |   Total: ${totalHours} hrs`, 14, 27);
+      if (userLabel && userLabel !== "—") {
+        doc.text(`Usuario: ${userLabel}`, 14, 32.5);
+      }
+
+      const bodyRows = items.map((item) => [
+        item.diaLabel,
+        item.mes,
+        item.hora || "—",
+        item.actividad || "—"
+      ]);
+
+      doc.autoTable({
+        startY: userLabel && userLabel !== "—" ? 38 : 33,
+        head: [["DÍA", "MES", "HORA", "ACTIVIDAD"]],
+        body: bodyRows,
+        theme: "grid",
+        styles: {
+          font: "helvetica",
+          fontSize: 9.5,
+          cellPadding: 3.5,
+          textColor: [30, 32, 38],
+          lineColor: [225, 229, 236],
+          lineWidth: 0.2
+        },
+        headStyles: {
+          fillColor: [10, 132, 255],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 9
+        },
+        alternateRowStyles: {
+          fillColor: [247, 249, 253]
+        },
+        columnStyles: {
+          0: { cellWidth: 34, fontStyle: "bold" },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 28, textColor: [22, 156, 62], fontStyle: "bold" },
+          3: { cellWidth: "auto" }
+        }
+      });
+
+      const fileSlug = state.selectedMonth === "all"
+        ? `${state.year}`
+        : `${MESES[state.selectedMonth].toLowerCase()}_${state.year}`;
+      doc.save(`actividades_${fileSlug}.pdf`);
+      setSyncStatus("ok", "PDF descargado", true);
+    }
+
+    // Opción 3: Copiar al portapapeles en formato de texto
+    async function copySelectedToClipboard() {
+      const { items, totalHours, periodLabel } = getSelectedRecords();
+
+      if (items.length === 0) {
+        setSyncStatus("error", "Sin datos para copiar", true);
+        return;
+      }
+
+      const lines = items.map((item) => {
+        const mesLower = item.mes.toLowerCase();
+        const parts = [item.hora, item.actividad].filter(Boolean).join(" — ");
+        return `• ${item.diaLabel} de ${mesLower}: ${parts}`;
+      });
+
+      const textOutput = `Registro de Actividades (${periodLabel} • Total: ${totalHours} hrs)\n${lines.join("\n")}`;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textOutput);
+        } else {
+          const tempArea = document.createElement("textarea");
+          tempArea.value = textOutput;
+          tempArea.style.position = "fixed";
+          tempArea.style.opacity = "0";
+          document.body.appendChild(tempArea);
+          tempArea.focus();
+          tempArea.select();
+          document.execCommand("copy");
+          document.body.removeChild(tempArea);
+        }
+        setSyncStatus("ok", "Copiado al portapapeles", true);
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("error", "No se pudo copiar", true);
+      }
+    }
+
+    document.getElementById("exportCsvOption").addEventListener("click", () => {
+      closeExportMenu();
+      exportToCSV();
+    });
+
+    document.getElementById("exportPdfOption").addEventListener("click", () => {
+      closeExportMenu();
+      exportToPDF();
+    });
+
+    document.getElementById("exportCopyOption").addEventListener("click", () => {
+      closeExportMenu();
+      copySelectedToClipboard();
+    });
 
     function renderAll() {
       renderMonthTabs();
       renderTable();
     }
 
-    // Navegación entre vistas del modal
+    /* =========================================================
+       EVENTOS DE AUTENTICACIÓN Y CONTROLES
+       ========================================================= */
     document.getElementById("tabLogin").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("tabRegister").addEventListener("click", () => setAuthMode("register"));
     document.getElementById("forgotPasswordBtn").addEventListener("click", () => setAuthMode("forgot"));
     document.getElementById("backToLoginBtn").addEventListener("click", () => setAuthMode("login"));
 
-    // Envío del formulario según el modo activo
     document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("emailInput").value.trim();
@@ -1657,7 +2434,6 @@
       }
     });
 
-    // Detectar cuando el usuario abre el enlace de recuperación desde su correo
     sb.auth.onAuthStateChange(async (event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         isPasswordRecovery = true;
@@ -1679,7 +2455,6 @@
       document.getElementById("authOverlay").classList.remove("hidden");
     });
 
-    // Controles de tabla
     document.getElementById("yearSelect").addEventListener("change", (e) => {
       state.year = parseInt(e.target.value, 10);
       renderAll();
@@ -1695,8 +2470,6 @@
       e.target.classList.toggle("active", state.onlyFilled);
       renderTable();
     });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", exportToCSV);
 
     document.getElementById("resetExamplesBtn").addEventListener("click", async () => {
       if (!currentUser) return;
@@ -1729,6 +2502,7 @@
     });
 
     async function init() {
+      initTheme();
       setAuthMode(isPasswordRecovery ? "recovery" : "login");
       renderAll();
       const { data: { session } } = await sb.auth.getSession();

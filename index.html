@@ -2542,13 +2542,24 @@ html {
        GESTIÓN DE TEMA CLARO / OSCURO (EN CONFIGURACIÓN)
        ========================================================= */
     function applyTheme(theme) {
-  const isLight = theme === "light";
-  document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+      const isLight = theme === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
 
-  const themeMeta = document.getElementById("themeColorMeta");
-  if (themeMeta) {
-    themeMeta.setAttribute("content", isLight ? "#EEF2F8" : "#040508");
-  }
+      const themeMeta = document.getElementById("themeColorMeta");
+      if (themeMeta) {
+        themeMeta.setAttribute("content", isLight ? "#EEF2F8" : "#040508");
+      }
+
+      document.getElementById("themeDarkOption").classList.toggle("active", !isLight);
+      document.getElementById("themeLightOption").classList.toggle("active", isLight);
+      document.getElementById("themeSettingIcon").textContent = isLight ? "☀️" : "🌙";
+      document.getElementById("themeSettingDesc").textContent = isLight
+        ? "Claro Liquid Glass"
+        : "Oscuro Liquid Glass";
+
+      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
+    }
+
     function initTheme() {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
       applyTheme(savedTheme);

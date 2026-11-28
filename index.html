@@ -2577,7 +2577,6 @@
         return;
       }
 
-      // Cuando el estado es estable ("ok"), se contrae suavemente tras 2.6 s en PC
       if (status === "ok") {
         badgeCollapseTimer = setTimeout(() => {
           badge.classList.remove("expanded");
@@ -3303,7 +3302,7 @@
     }
 
     /* =========================================================
-       OBTENER DATOS FILTRADOS DE LA SELECCIÓN ACTUAL
+       OBTENER DATOS FILTRADOS PARA EXPORTACIÓN (SIN MONTO)
        ========================================================= */
     function getSelectedRecords() {
       const dateObjects = buildDateObjectsForTable();
@@ -3349,20 +3348,15 @@
           : `${MESES[state.selectedMonth]} ${state.year}`;
       }
 
-      const rate = Number(state.periodConfig.hourlyRate) || 0;
-      const totalMoney = totalHours * rate;
-
       return {
         items,
         totalHours: Number(totalHours.toFixed(2)),
-        totalMoney,
-        hourlyRate: rate,
         periodLabel
       };
     }
 
     /* =========================================================
-       SUBMENÚ EXPORTAR (CSV / PDF / PORTAPAPELES)
+       SUBMENÚ EXPORTAR (CSV / PDF / PORTAPAPELES SIN MONTO)
        ========================================================= */
     const exportDropdown = document.getElementById("exportDropdown");
     const exportBtn = document.getElementById("exportBtn");
@@ -3417,7 +3411,7 @@
     }
 
     function exportToPDF() {
-      const { items, totalHours, totalMoney, hourlyRate, periodLabel } = getSelectedRecords();
+      const { items, totalHours, periodLabel } = getSelectedRecords();
 
       if (items.length === 0) {
         setSyncStatus("error", "Sin datos en la vista", true);
@@ -3442,8 +3436,7 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.setTextColor(100, 105, 115);
-      const moneySegment = hourlyRate > 0 ? `   |   Monto: ${formatCurrency(totalMoney)}` : "";
-      doc.text(`${periodLabel}   |   Registros: ${items.length}   |   Total: ${totalHours} hrs${moneySegment}`, 14, 27);
+      doc.text(`${periodLabel}   |   Registros: ${items.length}   |   Total: ${totalHours} hrs`, 14, 27);
       if (userLabel && userLabel !== "—") {
         doc.text(`Usuario: ${userLabel}`, 14, 32.5);
       }
@@ -3490,7 +3483,7 @@
     }
 
     async function copySelectedToClipboard() {
-      const { items, totalHours, totalMoney, hourlyRate, periodLabel } = getSelectedRecords();
+      const { items, totalHours, periodLabel } = getSelectedRecords();
 
       if (items.length === 0) {
         setSyncStatus("error", "Sin datos para copiar", true);
@@ -3503,8 +3496,7 @@
         return `• ${item.diaLabel} de ${mesLower}: ${parts}`;
       });
 
-      const moneyText = hourlyRate > 0 ? ` • Monto: ${formatCurrency(totalMoney)}` : "";
-      const textOutput = `Registro de Actividades (${periodLabel} • Total: ${totalHours} hrs${moneyText})\n${lines.join("\n")}`;
+      const textOutput = `Registro de Actividades (${periodLabel} • Total: ${totalHours} hrs)\n${lines.join("\n")}`;
 
       try {
         if (navigator.clipboard && window.isSecureContext) {

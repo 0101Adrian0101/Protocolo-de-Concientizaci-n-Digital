@@ -2,15 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Bitácora Anual de Actividades</title>
-<link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" id="themeColorMeta" content="#040508" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Bitácora" />
-<link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bitácora Anual de Actividades</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" id="themeColorMeta" content="#040508" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bitácora" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230A84FF'/><stop offset='100%' stop-color='%235E5CE6'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><path d='M30 52 L44 66 L72 36' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -23,7 +23,7 @@
       --bg-canvas: #040508;
       --bg-gradient: radial-gradient(circle at 50% 0%, #0d1224 0%, #040508 75%);
       --glass-surface: rgba(24, 26, 36, 0.58);
-      --glass-surface-elevated: rgba(34, 37, 52, 0.68);
+      --glass-surface-elevated: rgba(34, 37, 52, 0.78);
       --glass-menu: rgba(22, 25, 38, 0.90);
       --glass-hover: rgba(255, 255, 255, 0.065);
       --glass-input: rgba(12, 14, 22, 0.55);
@@ -111,7 +111,7 @@
       --bg-canvas: #EEF2F8;
       --bg-gradient: radial-gradient(circle at 20% 0%, #FFFFFF 0%, #EBF0F8 55%, #E3EAF5 100%);
       --glass-surface: rgba(255, 255, 255, 0.64);
-      --glass-surface-elevated: rgba(255, 255, 255, 0.82);
+      --glass-surface-elevated: rgba(255, 255, 255, 0.88);
       --glass-menu: rgba(255, 255, 255, 0.90);
       --glass-hover: rgba(0, 122, 255, 0.05);
       --glass-input: rgba(255, 255, 255, 0.62);
@@ -186,6 +186,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      background-color: var(--bg-canvas);
+    }
+
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -202,6 +206,13 @@
       -moz-osx-font-smoothing: grayscale;
       position: relative;
       transition: background-color 0.4s var(--spring-smooth), color 0.3s ease;
+    }
+
+    body.is-reordering-widgets {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: grabbing;
     }
 
     /* Fondo ambiental dinámico con orbes de luz líquida */
@@ -632,15 +643,15 @@
     }
 
     /* =========================================================
-       HEADER, KPI CARDS & CONTROLES DE ESTADO / CONFIGURACIÓN
+       HEADER SUPERIOR (TÍTULO + SINCRONIZACIÓN Y CONFIGURACIÓN)
        ========================================================= */
     .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 18px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 18px;
       animation: panelEnter 0.55s var(--spring-smooth) both;
       position: relative;
       z-index: 45;
@@ -661,13 +672,71 @@
       margin-top: 3px;
     }
 
-    .stats-bar {
+    .header-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
     }
 
+    /* =========================================================
+       CUADRÍCULA DE ISLAS REORDENABLES (DRAG & DROP + FLIP)
+       ========================================================= */
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-auto-flow: dense;
+      gap: 14px;
+      margin-bottom: 20px;
+      align-items: stretch;
+      position: relative;
+      z-index: 25;
+    }
+
+    .widget-island {
+      touch-action: pan-y;
+      position: relative;
+      transition: transform 0.34s var(--spring-snappy), box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .widget-span-1 {
+      grid-column: span 2;
+    }
+
+    .widget-span-2 {
+      grid-column: span 6;
+    }
+
+    /* En PC, si Monto está junto a Horas y Días en la fila superior, ocupa 2 cols (1/3) */
+    @media (min-width: 769px) {
+      .widget-island[data-widget-id="money"] {
+        grid-column: span 2;
+      }
+    }
+
+    .widget-island.is-drag-placeholder {
+      opacity: 0.24 !important;
+      transform: scale(0.965) !important;
+      border-style: dashed !important;
+      border-color: var(--ios-blue) !important;
+      pointer-events: none;
+    }
+
+    .widget-drag-clone {
+      position: fixed;
+      z-index: 1000;
+      margin: 0 !important;
+      pointer-events: none;
+      will-change: transform;
+      box-shadow:
+        var(--rim-highlight),
+        0 28px 56px -10px rgba(0, 0, 0, 0.58),
+        0 0 0 1.5px var(--ios-blue) !important;
+      backdrop-filter: blur(36px) saturate(215%) !important;
+      -webkit-backdrop-filter: blur(36px) saturate(215%) !important;
+    }
+
+    /* Tarjetas KPI (Horas, Días, Monto) */
     .stat-card {
       background: var(--glass-surface);
       backdrop-filter: blur(28px) saturate(190%);
@@ -677,16 +746,15 @@
         var(--rim-highlight),
         0 12px 28px -8px rgba(0, 0, 0, 0.18);
       border-radius: var(--radius-lg);
-      padding: 10px 16px;
-      min-width: 136px;
+      padding: 13px 16px;
       display: flex;
       flex-direction: column;
+      justify-content: center;
       gap: 2px;
-      transition: transform 0.35s var(--spring-snappy), background 0.25s ease;
+      animation: panelEnter 0.55s var(--spring-smooth) both;
     }
 
     .stat-card:hover {
-      transform: translateY(-2px);
       background: var(--glass-surface-elevated);
     }
 
@@ -703,7 +771,7 @@
     }
 
     .stat-value {
-      font-size: 1.22rem;
+      font-size: 1.24rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
@@ -720,15 +788,8 @@
       color: var(--text-secondary);
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
     /* =========================================================
-       CÁPSULA RETRÁCTIL DE SINCRONIZACIÓN (PC: SE DESPLIEGA A LA IZQUIERDA)
+       CÁPSULA RETRÁCTIL DE SINCRONIZACIÓN
        ========================================================= */
     .save-badge {
       display: inline-flex;
@@ -780,7 +841,6 @@
         margin-right 0.44s var(--spring-smooth);
     }
 
-    /* En PC: retraída a solo la luz verde cuando está inactiva y sin mouse encima */
     @media (min-width: 769px) {
       .save-badge {
         padding: 0 16px;
@@ -809,7 +869,7 @@
     }
 
     /* =========================================================
-       BOTÓN DE CONFIGURACIÓN (SOLO ICONO CON ANIMACIÓN FLUIDA)
+       BOTÓN DE CONFIGURACIÓN
        ========================================================= */
     .settings-dropdown {
       position: relative;
@@ -923,7 +983,6 @@
       padding: 2px 6px 10px;
     }
 
-    /* Tarjeta de Sesión Activa dentro de Configuración */
     .settings-profile-card {
       background: var(--glass-input);
       border: 1px solid var(--rim-border);
@@ -974,7 +1033,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Grupo de ajustes estilo iOS Settings */
     .settings-group {
       background: var(--glass-input);
       border: 1px solid var(--rim-border);
@@ -1069,7 +1127,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Mini selector segmentado de tema dentro de Configuración */
     .theme-segmented {
       display: inline-flex;
       background: var(--segmented-bg);
@@ -1126,7 +1183,7 @@
     }
 
     /* =========================================================
-       BARRA NAVEGADORA DEL PERIODO ACTUAL / PASADOS
+       ISLA DEL PERIODO ACTUAL / PASADOS
        ========================================================= */
     .period-banner {
       background: var(--glass-surface);
@@ -1138,7 +1195,6 @@
         var(--card-shadow);
       border-radius: var(--radius-xl);
       padding: 14px 20px;
-      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1238,7 +1294,7 @@
     }
 
     /* =========================================================
-       CONTROLS PANEL & IOS PILLS
+       ISLA DE CONTROLES, AÑO, BÚSQUEDA Y MESES
        ========================================================= */
     .controls-panel {
       background: var(--glass-surface);
@@ -1250,9 +1306,7 @@
         var(--card-shadow);
       border-radius: var(--radius-xl);
       padding: 18px 20px;
-      margin-bottom: 20px;
       animation: panelEnter 0.6s var(--spring-smooth) 0.08s both;
-      position: relative;
       z-index: 20;
     }
 
@@ -1389,7 +1443,7 @@
     }
 
     /* =========================================================
-       MENÚ DESPLEGABLE "EXPORTAR" (iOS LIQUID GLASS POPOVER)
+       MENÚ DESPLEGABLE "EXPORTAR"
        ========================================================= */
     .export-dropdown {
       position: relative;
@@ -1831,43 +1885,23 @@
     /* =========================================================
        OPTIMIZACIÓN 100% RESPONSIVE PARA DISPOSITIVOS MÓVILES
        ========================================================= */
-html {
-  background-color: var(--bg-canvas);
-}
-
-@media (max-width: 768px) {
-  body {
-    padding: calc(env(safe-area-inset-top, 20px) + 14px) 14px calc(env(safe-area-inset-bottom, 20px) + 42px);
-  }
+    @media (max-width: 768px) {
+      body {
+        padding: calc(env(safe-area-inset-top, 20px) + 14px) 14px calc(env(safe-area-inset-bottom, 20px) + 42px);
+      }
 
       .header {
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
-        margin-bottom: 16px;
+        gap: 12px;
+        margin-bottom: 14px;
       }
 
       .title-group h1 {
         font-size: 1.55rem;
       }
 
-      .stats-bar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      .stat-card {
-        min-width: 0;
-        padding: 10px 14px;
-      }
-
-      .stat-card.money-card {
-        grid-column: 1 / -1;
-      }
-
       .header-actions {
-        grid-column: 1 / -1;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1879,6 +1913,27 @@ html {
         justify-content: center;
         padding: 0 14px;
         font-size: 0.79rem;
+      }
+
+      /* Cuadrícula densa de 2 columnas en móvil: cero espacios vacíos al reordenar */
+      .widget-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-flow: dense;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .widget-span-1 {
+        grid-column: span 1;
+      }
+
+      .widget-span-2 {
+        grid-column: span 2;
+      }
+
+      .stat-card {
+        min-width: 0;
+        padding: 11px 14px;
       }
 
       .period-banner {
@@ -2233,206 +2288,226 @@ html {
   </div>
 
   <div class="container">
+    <!-- Encabezado principal fijo con estado y configuración -->
     <header class="header">
       <div class="title-group">
         <h1>Registro Anual de Actividades</h1>
         <div class="title-subtitle">Control inteligente por periodos, horas extras y calendario anual</div>
       </div>
 
-      <div class="stats-bar">
-        <div class="stat-card">
-          <span class="stat-label" id="hoursStatLabel">Horas (Periodo)</span>
-          <span class="stat-value" id="totalHours">0 hrs</span>
+      <div class="header-actions">
+        <!-- Cápsula retráctil en PC que se despliega hacia la izquierda -->
+        <div class="save-badge expanded" id="saveBadge" title="Estado de sincronización">
+          <span class="save-text-wrap">
+            <span id="saveText">Sincronizado en la nube</span>
+          </span>
+          <span class="dot"></span>
         </div>
 
-        <div class="stat-card">
-          <span class="stat-label" id="entriesStatLabel">Días con registro</span>
-          <span class="stat-value" id="totalEntries">0</span>
-        </div>
+        <!-- Botón de Configuración (solo icono con animación fluida) -->
+        <div class="settings-dropdown" id="settingsDropdown">
+          <button
+            type="button"
+            class="btn-settings-icon"
+            id="settingsBtn"
+            aria-label="Configuración"
+            title="Configuración"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
 
-        <div class="stat-card money-card" id="moneyStatCard" title="Haz clic para ajustar el valor por hora extra">
-          <span class="stat-label" id="moneyStatLabel">Total (Periodo)</span>
-          <span class="stat-value money-value" id="totalMoney">$0.00</span>
-          <span class="stat-subhint" id="hourlyRateHint">Configurar tarifa ›</span>
-        </div>
+          <div class="settings-backdrop" id="settingsBackdrop"></div>
 
-        <div class="header-actions">
-          <!-- Cápsula retráctil en PC que se despliega hacia la izquierda -->
-          <div class="save-badge expanded" id="saveBadge" title="Estado de sincronización">
-            <span class="save-text-wrap">
-              <span id="saveText">Sincronizado en la nube</span>
-            </span>
-            <span class="dot"></span>
-          </div>
+          <div class="settings-menu" id="settingsMenu" role="menu">
+            <div class="settings-header-title">Configuración</div>
 
-          <!-- Botón de Configuración (solo icono con animación fluida) -->
-          <div class="settings-dropdown" id="settingsDropdown">
-            <button
-              type="button"
-              class="btn-settings-icon"
-              id="settingsBtn"
-              aria-label="Configuración"
-              title="Configuración"
-              aria-expanded="false"
-              aria-haspopup="true"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
-            </button>
+            <!-- Sesión Activa -->
+            <div class="settings-profile-card">
+              <div class="profile-avatar" id="userAvatarInitial">U</div>
+              <div class="profile-info">
+                <span>Sesión activa</span>
+                <strong id="activeUserLabel">—</strong>
+              </div>
+            </div>
 
-            <div class="settings-backdrop" id="settingsBackdrop"></div>
+            <!-- Opciones agrupadas -->
+            <div class="settings-group">
+              <!-- Opción Periodo -->
+              <button type="button" class="settings-item clickable" id="openPeriodSettingsBtn">
+                <div class="settings-item-left">
+                  <span class="settings-icon-box blue">📅</span>
+                  <div class="settings-item-labels">
+                    <strong>Periodo</strong>
+                    <small id="settingsPeriodSummary">Semanal (7 días)</small>
+                  </div>
+                </div>
+                <span style="color: var(--text-secondary); font-weight: 700;">›</span>
+              </button>
 
-            <div class="settings-menu" id="settingsMenu" role="menu">
-              <div class="settings-header-title">Configuración</div>
+              <!-- Opción Valor de Hora Extra ($) -->
+              <button type="button" class="settings-item clickable" id="openRateSettingsBtn">
+                <div class="settings-item-left">
+                  <span class="settings-icon-box green">$</span>
+                  <div class="settings-item-labels">
+                    <strong>Valor por hora extra</strong>
+                    <small id="settingsRateSummary">$0.00 / hora</small>
+                  </div>
+                </div>
+                <span style="color: var(--text-secondary); font-weight: 700;">›</span>
+              </button>
 
-              <!-- Sesión Activa -->
-              <div class="settings-profile-card">
-                <div class="profile-avatar" id="userAvatarInitial">U</div>
-                <div class="profile-info">
-                  <span>Sesión activa</span>
-                  <strong id="activeUserLabel">—</strong>
+              <!-- Opción Tema -->
+              <div class="settings-item">
+                <div class="settings-item-left">
+                  <span class="settings-icon-box indigo" id="themeSettingIcon">🌙</span>
+                  <div class="settings-item-labels">
+                    <strong>Tema</strong>
+                    <small id="themeSettingDesc">Oscuro Liquid Glass</small>
+                  </div>
+                </div>
+                <div class="theme-segmented" role="group" aria-label="Seleccionar tema">
+                  <button type="button" class="theme-seg-btn active" id="themeDarkOption">Oscuro</button>
+                  <button type="button" class="theme-seg-btn" id="themeLightOption">Claro</button>
                 </div>
               </div>
 
-              <!-- Opciones agrupadas -->
-              <div class="settings-group">
-                <!-- Opción Periodo -->
-                <button type="button" class="settings-item clickable" id="openPeriodSettingsBtn">
-                  <div class="settings-item-left">
-                    <span class="settings-icon-box blue">📅</span>
-                    <div class="settings-item-labels">
-                      <strong>Periodo</strong>
-                      <small id="settingsPeriodSummary">Semanal (7 días)</small>
-                    </div>
-                  </div>
-                  <span style="color: var(--text-secondary); font-weight: 700;">›</span>
-                </button>
-
-                <!-- Opción Valor de Hora Extra ($) -->
-                <button type="button" class="settings-item clickable" id="openRateSettingsBtn">
-                  <div class="settings-item-left">
-                    <span class="settings-icon-box green">$</span>
-                    <div class="settings-item-labels">
-                      <strong>Valor por hora extra</strong>
-                      <small id="settingsRateSummary">$0.00 / hora</small>
-                    </div>
-                  </div>
-                  <span style="color: var(--text-secondary); font-weight: 700;">›</span>
-                </button>
-
-                <!-- Opción Tema -->
-                <div class="settings-item">
-                  <div class="settings-item-left">
-                    <span class="settings-icon-box indigo" id="themeSettingIcon">🌙</span>
-                    <div class="settings-item-labels">
-                      <strong>Tema</strong>
-                      <small id="themeSettingDesc">Oscuro Liquid Glass</small>
-                    </div>
-                  </div>
-                  <div class="theme-segmented" role="group" aria-label="Seleccionar tema">
-                    <button type="button" class="theme-seg-btn active" id="themeDarkOption">Oscuro</button>
-                    <button type="button" class="theme-seg-btn" id="themeLightOption">Claro</button>
+              <!-- Opción Restablecer orden de islas -->
+              <button type="button" class="settings-item clickable" id="resetLayoutBtn">
+                <div class="settings-item-left">
+                  <span class="settings-icon-box blue">⊞</span>
+                  <div class="settings-item-labels">
+                    <strong>Orden de tarjetas</strong>
+                    <small>Mantén presionada una isla o restablece</small>
                   </div>
                 </div>
-              </div>
-
-              <!-- Botón Salir -->
-              <button type="button" class="settings-logout-btn" id="logoutBtn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                  <polyline points="16 17 21 12 16 7"></polyline>
-                  <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                <span>Salir de la cuenta</span>
+                <span style="color: var(--ios-blue); font-size: 0.78rem; font-weight: 700;">Reiniciar</span>
               </button>
             </div>
+
+            <!-- Botón Salir -->
+            <button type="button" class="settings-logout-btn" id="logoutBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Salir de la cuenta</span>
+            </button>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Barra siempre visible del Periodo actual y navegación a periodos pasados -->
-    <section class="period-banner" id="periodBanner">
-      <div class="period-info">
-        <span class="period-status-pill" id="periodStatusBadge">Periodo actual</span>
-        <div class="period-dates-group">
-          <strong id="periodRangeTitle">—</strong>
-          <small id="periodTypeSubtitle">Semanal (7 días)</small>
-        </div>
+    <!-- =========================================================
+         CUADRÍCULA DE ISLAS REORDENABLES (MANTÉN PRESIONADO PARA MOVER)
+         ========================================================= -->
+    <div class="widget-grid" id="widgetGrid">
+      <!-- Isla 1: Horas -->
+      <div class="stat-card widget-island widget-span-1" data-widget-id="hours">
+        <span class="stat-label" id="hoursStatLabel">Horas (Periodo)</span>
+        <span class="stat-value" id="totalHours">0 hrs</span>
       </div>
 
-      <div class="period-controls">
-        <div class="period-nav-group">
-          <button type="button" class="period-nav-btn" id="prevPeriodBtn" title="Ir al periodo anterior">‹ Anterior</button>
-          <button type="button" class="period-nav-btn today-btn" id="currentPeriodBtn" title="Volver al periodo actual">Actual</button>
-          <button type="button" class="period-nav-btn" id="nextPeriodBtn" title="Ir al periodo siguiente">Siguiente ›</button>
-        </div>
-
-        <button type="button" class="btn btn-toggle active" id="togglePeriodFilterBtn" title="Alternar entre ver solo los días del periodo o el calendario completo">
-          Vista del periodo
-        </button>
+      <!-- Isla 2: Días -->
+      <div class="stat-card widget-island widget-span-1" data-widget-id="entries">
+        <span class="stat-label" id="entriesStatLabel">Días con registro</span>
+        <span class="stat-value" id="totalEntries">0</span>
       </div>
-    </section>
 
-    <section class="controls-panel">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <select id="yearSelect" title="Seleccionar año">
-            <option value="2025">Año 2025</option>
-            <option value="2026" selected>Año 2026</option>
-            <option value="2027">Año 2027</option>
-            <option value="2028">Año 2028</option>
-          </select>
+      <!-- Isla 3: Monto -->
+      <div class="stat-card money-card widget-island widget-span-2" data-widget-id="money" id="moneyStatCard" title="Haz clic para ajustar el valor por hora extra">
+        <span class="stat-label" id="moneyStatLabel">Total (Periodo)</span>
+        <span class="stat-value money-value" id="totalMoney">$0.00</span>
+        <span class="stat-subhint" id="hourlyRateHint">Configurar tarifa ›</span>
+      </div>
 
-          <button class="btn btn-toggle" id="onlyFilledBtn">Solo días con actividad</button>
-
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="Buscar por actividad, día o mes..."
-          />
+      <!-- Isla 4: Periodo actual -->
+      <section class="period-banner widget-island widget-span-2" data-widget-id="period" id="periodBanner">
+        <div class="period-info">
+          <span class="period-status-pill" id="periodStatusBadge">Periodo actual</span>
+          <div class="period-dates-group">
+            <strong id="periodRangeTitle">—</strong>
+            <small id="periodTypeSubtitle">Semanal (7 días)</small>
+          </div>
         </div>
 
-        <div class="toolbar-right">
-          <div class="export-dropdown" id="exportDropdown">
-            <button type="button" class="btn btn-export" id="exportBtn" aria-expanded="false" aria-haspopup="true">
-              <span>Exportar</span>
-              <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div class="export-menu" id="exportMenu" role="menu">
-              <button type="button" class="export-option" id="exportCsvOption" role="menuitem">
-                <span class="export-badge-icon csv">CSV</span>
-                <span class="export-option-text">
-                  <strong>Descargar CSV</strong>
-                  <small>Hoja de cálculo del año</small>
-                </span>
+        <div class="period-controls">
+          <div class="period-nav-group">
+            <button type="button" class="period-nav-btn" id="prevPeriodBtn" title="Ir al periodo anterior">‹ Anterior</button>
+            <button type="button" class="period-nav-btn today-btn" id="currentPeriodBtn" title="Volver al periodo actual">Actual</button>
+            <button type="button" class="period-nav-btn" id="nextPeriodBtn" title="Ir al periodo siguiente">Siguiente ›</button>
+          </div>
+
+          <button type="button" class="btn btn-toggle active" id="togglePeriodFilterBtn" title="Alternar entre ver solo los días del periodo o el calendario completo">
+            Vista del periodo
+          </button>
+        </div>
+      </section>
+
+      <!-- Isla 5: Controles y selección de año -->
+      <section class="controls-panel widget-island widget-span-2" data-widget-id="controls" id="controlsPanel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <select id="yearSelect" title="Seleccionar año">
+              <option value="2025">Año 2025</option>
+              <option value="2026" selected>Año 2026</option>
+              <option value="2027">Año 2027</option>
+              <option value="2028">Año 2028</option>
+            </select>
+
+            <button class="btn btn-toggle" id="onlyFilledBtn">Solo días con actividad</button>
+
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Buscar por actividad, día o mes..."
+            />
+          </div>
+
+          <div class="toolbar-right">
+            <div class="export-dropdown" id="exportDropdown">
+              <button type="button" class="btn btn-export" id="exportBtn" aria-expanded="false" aria-haspopup="true">
+                <span>Exportar</span>
+                <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </button>
-              <button type="button" class="export-option" id="exportPdfOption" role="menuitem">
-                <span class="export-badge-icon pdf">PDF</span>
-                <span class="export-option-text">
-                  <strong>Tabla en PDF</strong>
-                  <small>Reporte de los datos visibles</small>
-                </span>
-              </button>
-              <button type="button" class="export-option" id="exportCopyOption" role="menuitem">
-                <span class="export-badge-icon copy">TXT</span>
-                <span class="export-option-text">
-                  <strong>Copiar al portapapeles</strong>
-                  <small>Texto listo para pegar</small>
-                </span>
-              </button>
+              <div class="export-menu" id="exportMenu" role="menu">
+                <button type="button" class="export-option" id="exportCsvOption" role="menuitem">
+                  <span class="export-badge-icon csv">CSV</span>
+                  <span class="export-option-text">
+                    <strong>Descargar CSV</strong>
+                    <small>Hoja de cálculo del año</small>
+                  </span>
+                </button>
+                <button type="button" class="export-option" id="exportPdfOption" role="menuitem">
+                  <span class="export-badge-icon pdf">PDF</span>
+                  <span class="export-option-text">
+                    <strong>Tabla en PDF</strong>
+                    <small>Reporte de los datos visibles</small>
+                  </span>
+                </button>
+                <button type="button" class="export-option" id="exportCopyOption" role="menuitem">
+                  <span class="export-badge-icon copy">TXT</span>
+                  <span class="export-option-text">
+                    <strong>Copiar al portapapeles</strong>
+                    <small>Texto listo para pegar</small>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="month-tabs" id="monthTabs"></div>
-    </section>
+        <div class="month-tabs" id="monthTabs"></div>
+      </section>
+    </div>
 
     <main class="table-card">
       <div class="table-scroll">
@@ -2457,6 +2532,8 @@ html {
     const SUPABASE_ANON_KEY = "sb_publishable_2np0PBiJkrgUGvkqm0sUqQ_T80Mqohs";
     const THEME_STORAGE_KEY = "bitacora_ios_theme_v1";
     const PERIOD_LOCAL_PREFIX = "bitacora_work_period_";
+    const WIDGET_ORDER_KEY = "bitacora_widget_order_v1";
+    const DEFAULT_WIDGET_ORDER = ["hours", "entries", "money", "period", "controls"];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -2539,6 +2616,337 @@ html {
     const pendingTimers = {};
 
     /* =========================================================
+       REORDENAMIENTO DE ISLAS CON PULSACIÓN LARGA Y ANIMACIÓN FLIP
+       ========================================================= */
+    let suppressClickUntil = 0;
+
+    function getCurrentWidgetOrder() {
+      const grid = document.getElementById("widgetGrid");
+      return Array.from(grid.querySelectorAll(".widget-island")).map((el) => el.dataset.widgetId);
+    }
+
+    function applyWidgetOrder(orderList) {
+      const grid = document.getElementById("widgetGrid");
+      if (!grid || !Array.isArray(orderList)) return;
+
+      const byId = {};
+      grid.querySelectorAll(".widget-island").forEach((el) => {
+        byId[el.dataset.widgetId] = el;
+      });
+
+      const normalized = [];
+      orderList.forEach((id) => {
+        if (byId[id] && !normalized.includes(id)) normalized.push(id);
+      });
+      DEFAULT_WIDGET_ORDER.forEach((id) => {
+        if (byId[id] && !normalized.includes(id)) normalized.push(id);
+      });
+
+      normalized.forEach((id) => grid.appendChild(byId[id]));
+    }
+
+    function loadSavedWidgetOrder() {
+      try {
+        const raw = localStorage.getItem(WIDGET_ORDER_KEY);
+        if (raw) {
+          applyWidgetOrder(JSON.parse(raw));
+        }
+      } catch {
+        applyWidgetOrder(DEFAULT_WIDGET_ORDER);
+      }
+    }
+
+    async function persistWidgetOrder(orderList) {
+      localStorage.setItem(WIDGET_ORDER_KEY, JSON.stringify(orderList));
+      if (currentUser) {
+        await sb.auth.updateUser({
+          data: { widget_order: orderList }
+        });
+      }
+    }
+
+    function captureIslandRects(grid, excludeEl) {
+      const rects = new Map();
+      grid.querySelectorAll(".widget-island").forEach((el) => {
+        if (el !== excludeEl) {
+          rects.set(el, el.getBoundingClientRect());
+        }
+      });
+      return rects;
+    }
+
+    function animateFlipSiblings(grid, firstRects, excludeEl) {
+      const movedEls = [];
+
+      grid.querySelectorAll(".widget-island").forEach((el) => {
+        if (el === excludeEl) return;
+        const first = firstRects.get(el);
+        if (!first) return;
+        const last = el.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          el.style.transition = "none";
+          el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          movedEls.push(el);
+        }
+      });
+
+      if (movedEls.length === 0) return;
+
+      // Forzar reflow para registrar la posición invertida
+      grid.offsetHeight;
+
+      requestAnimationFrame(() => {
+        movedEls.forEach((el) => {
+          el.style.transition = "transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1)";
+          el.style.transform = "";
+          clearTimeout(el._flipCleanupTimer);
+          el._flipCleanupTimer = setTimeout(() => {
+            el.style.transition = "";
+          }, 380);
+        });
+      });
+    }
+
+    function initDraggableIslands() {
+      const grid = document.getElementById("widgetGrid");
+      if (!grid) return;
+
+      // Evita disparos accidentales de botones/tarjetas justo después de soltar
+      grid.addEventListener(
+        "click",
+        (e) => {
+          if (Date.now() < suppressClickUntil) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+
+      let holdTimer = null;
+      let pendingEl = null;
+      let startX = 0;
+      let startY = 0;
+      let dragState = null;
+      let lastSwapAt = 0;
+      let autoScrollRaf = null;
+
+      function cancelHold() {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+        pendingEl = null;
+      }
+
+      function stopAutoScroll() {
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = null;
+        }
+      }
+
+      function startAutoScrollLoop() {
+        function step() {
+          if (!dragState) return;
+          const y = dragState.lastClientY;
+          const edgeZone = 85;
+          const vh = window.innerHeight;
+          let delta = 0;
+
+          if (y < edgeZone) {
+            delta = -Math.ceil(((edgeZone - y) / edgeZone) * 11);
+          } else if (y > vh - edgeZone) {
+            delta = Math.ceil(((y - (vh - edgeZone)) / edgeZone) * 11);
+          }
+
+          if (delta !== 0) {
+            window.scrollBy(0, delta);
+            evaluateSwap(dragState.lastClientX, dragState.lastClientY);
+          }
+          autoScrollRaf = requestAnimationFrame(step);
+        }
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+
+      function beginDrag(island, clientX, clientY) {
+        closeSettingsMenu();
+        closeExportMenu();
+
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate(18);
+          } catch {}
+        }
+
+        const rect = island.getBoundingClientRect();
+        const clone = island.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+        clone.classList.add("widget-drag-clone");
+        clone.style.left = `${rect.left}px`;
+        clone.style.top = `${rect.top}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+        clone.style.transition = "transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1)";
+        clone.style.transform = "translate3d(0, 0, 0) scale(1.032)";
+        document.body.appendChild(clone);
+
+        island.classList.add("is-drag-placeholder");
+        document.body.classList.add("is-reordering-widgets");
+
+        dragState = {
+          island,
+          clone,
+          originLeft: rect.left,
+          originTop: rect.top,
+          startX: clientX,
+          startY: clientY,
+          lastClientX: clientX,
+          lastClientY: clientY,
+          prevClientX: clientX
+        };
+
+        startAutoScrollLoop();
+      }
+
+      function evaluateSwap(clientX, clientY) {
+        if (!dragState) return;
+        const now = performance.now();
+        if (now - lastSwapAt < 155) return;
+
+        const { island } = dragState;
+        const siblings = Array.from(grid.querySelectorAll(".widget-island")).filter((el) => el !== island);
+
+        let hovered = null;
+        for (const el of siblings) {
+          const r = el.getBoundingClientRect();
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            hovered = el;
+            break;
+          }
+        }
+
+        if (!hovered) return;
+
+        lastSwapAt = now;
+        const firstRects = captureIslandRects(grid, island);
+        const isBefore = Boolean(
+          island.compareDocumentPosition(hovered) & Node.DOCUMENT_POSITION_FOLLOWING
+        );
+
+        if (isBefore) {
+          hovered.after(island);
+        } else {
+          hovered.before(island);
+        }
+
+        animateFlipSiblings(grid, firstRects, island);
+      }
+
+      function finishDrag() {
+        if (!dragState) return;
+        stopAutoScroll();
+
+        const { island, clone } = dragState;
+        dragState = null;
+        document.body.classList.remove("is-reordering-widgets");
+        suppressClickUntil = Date.now() + 360;
+
+        const destRect = island.getBoundingClientRect();
+        const originLeft = parseFloat(clone.style.left);
+        const originTop = parseFloat(clone.style.top);
+        const targetDx = destRect.left - originLeft;
+        const targetDy = destRect.top - originTop;
+
+        clone.style.transition =
+          "transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.25s ease";
+        clone.style.transform = `translate3d(${targetDx}px, ${targetDy}px, 0) scale(1) rotate(0deg)`;
+
+        const newOrder = getCurrentWidgetOrder();
+        persistWidgetOrder(newOrder);
+        setSyncStatus("ok", "Orden de tarjetas guardado", true);
+
+        setTimeout(() => {
+          clone.remove();
+          island.classList.remove("is-drag-placeholder");
+        }, 280);
+      }
+
+      grid.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || dragState) return;
+        if (e.target.closest("input, select, textarea")) return;
+
+        const island = e.target.closest(".widget-island");
+        if (!island) return;
+
+        pendingEl = island;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          if (pendingEl === island) {
+            pendingEl = null;
+            beginDrag(island, startX, startY);
+          }
+        }, 320);
+      });
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          if (pendingEl) {
+            const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+            if (dist > 9) {
+              cancelHold();
+            }
+            return;
+          }
+
+          if (!dragState) return;
+          e.preventDefault();
+
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          const vx = Math.max(-14, Math.min(14, e.clientX - dragState.prevClientX));
+          const tilt = (vx * 0.16).toFixed(2);
+
+          dragState.prevClientX = e.clientX;
+          dragState.lastClientX = e.clientX;
+          dragState.lastClientY = e.clientY;
+
+          dragState.clone.style.transition = "none";
+          dragState.clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.032) rotate(${tilt}deg)`;
+
+          evaluateSwap(e.clientX, e.clientY);
+        },
+        { passive: false }
+      );
+
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (dragState) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+
+      window.addEventListener("pointerup", () => {
+        cancelHold();
+        finishDrag();
+      });
+
+      window.addEventListener("pointercancel", () => {
+        cancelHold();
+        finishDrag();
+      });
+    }
+
+    /* =========================================================
        GESTIÓN DE TEMA CLARO / OSCURO (EN CONFIGURACIÓN)
        ========================================================= */
     function applyTheme(theme) {
@@ -2567,6 +2975,16 @@ html {
 
     document.getElementById("themeDarkOption").addEventListener("click", () => applyTheme("dark"));
     document.getElementById("themeLightOption").addEventListener("click", () => applyTheme("light"));
+
+    document.getElementById("resetLayoutBtn").addEventListener("click", () => {
+      closeSettingsMenu();
+      const grid = document.getElementById("widgetGrid");
+      const firstRects = captureIslandRects(grid, null);
+      applyWidgetOrder(DEFAULT_WIDGET_ORDER);
+      animateFlipSiblings(grid, firstRects, null);
+      persistWidgetOrder(DEFAULT_WIDGET_ORDER);
+      setSyncStatus("ok", "Orden restablecido", true);
+    });
 
     /* =========================================================
        CÁPSULA RETRÁCTIL DE SINCRONIZACIÓN
@@ -2976,6 +3394,11 @@ html {
       document.getElementById("activeUserLabel").textContent = displayName;
       document.getElementById("userAvatarInitial").textContent = initial;
       document.getElementById("authOverlay").classList.add("hidden");
+
+      if (Array.isArray(user.user_metadata?.widget_order)) {
+        applyWidgetOrder(user.user_metadata.widget_order);
+        localStorage.setItem(WIDGET_ORDER_KEY, JSON.stringify(user.user_metadata.widget_order));
+      }
 
       const remotePeriod = user.user_metadata?.work_period;
       let localPeriod = null;
@@ -3709,6 +4132,8 @@ html {
 
     async function init() {
       initTheme();
+      loadSavedWidgetOrder();
+      initDraggableIslands();
       document.getElementById("yearSelect").value = String(state.year);
       setAuthMode(isPasswordRecovery ? "recovery" : "login");
       renderAll();
@@ -3721,13 +4146,13 @@ html {
     init();
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.error("Error al registrar Service Worker:", err);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Error al registrar Service Worker:", err);
+        });
       });
-    });
-  }
-</script>
+    }
+  </script>
 </body>
 </html>

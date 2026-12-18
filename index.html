@@ -219,7 +219,7 @@
     .ambient-bg {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 0;
       overflow: hidden;
       pointer-events: none;
       background: var(--bg-gradient);
@@ -300,9 +300,11 @@
       }
     }
 
-    .container {
+.container {
       max-width: 1220px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
     .hidden {
@@ -2238,7 +2240,7 @@
 .wallpaper-layer {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
   background: var(--bg-gradient);
@@ -4737,6 +4739,7 @@ const DEFAULT_WP_PREFS = {
 let wpPrefs = { ...DEFAULT_WP_PREFS };
 let wpEditSlot = "desktop"; // "desktop" | "mobile"
 let wpObjectUrl = null;
+    let wpCurrentBlob = null;
 let wpBlobs = { desktop: null, mobile: null };
 const mobileMQ = window.matchMedia("(max-width: 768px)");
 
@@ -4873,16 +4876,20 @@ function applyWallpaperVisuals() {
     presetEl.classList.add("visible");
     document.body.classList.add("has-custom-wallpaper");
     if (summaryEl) summaryEl.textContent = `Preajuste: ${wpPrefs.preset}`;
-  } else if (blobToShow && wpPrefs.preset === "custom") {
-    if (wpObjectUrl) URL.revokeObjectURL(wpObjectUrl);
-    wpObjectUrl = URL.createObjectURL(blobToShow);
-    imgEl.src = wpObjectUrl;
+  } } else if (blobToShow && wpPrefs.preset === "custom") {
+    if (blobToShow !== wpCurrentBlob) {
+      if (wpObjectUrl) URL.revokeObjectURL(wpObjectUrl);
+      wpCurrentBlob = blobToShow;
+      wpObjectUrl = URL.createObjectURL(blobToShow);
+      imgEl.src = wpObjectUrl;
+    }
     imgEl.classList.add("visible");
     presetEl.classList.remove("visible");
     document.body.classList.add("has-custom-wallpaper");
     if (summaryEl) {
       summaryEl.textContent = isSplit ? "Imagen propia (PC y móvil)" : "Imagen personalizada";
     }
+  }
   } else {
     imgEl.classList.remove("visible");
     presetEl.classList.remove("visible");
@@ -5022,14 +5029,11 @@ async function initWallpapers() {
   });
 
   // Subida y Drag & Drop
-  const dropzone = document.getElementById("wpDropzone");
+ const dropzone = document.getElementById("wpDropzone");
   const fileInput = document.getElementById("wpFileInput");
-  dropzone.addEventListener("click", () => fileInput.click());
-  dropzone.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      fileInput.click();
-    }
+  fileInput.addEventListener("click", (e) => e.stopPropagation());
+  dropzone.addEventListener("click", (e) => {
+    if (e.target !== fileInput) fileInput.click();
   });
   fileInput.addEventListener("change", (e) => {
     const file = e.target.files?.[0];
@@ -5106,11 +5110,13 @@ async function initWallpapers() {
     if (slot === "mobile") wpPrefs.mobileZoom = val;
     else wpPrefs.desktopZoom = val;
     document.getElementById("wpZoomVal").textContent = `${pct}%`;
-    applyWallpaperVisuals();
+    if (slot === getActiveDeviceSlot()) {
+      document.documentElement.style.setProperty("--wp-zoom", String(val));
+    }
     saveWpPrefs();
   });
 
-  // Quitar imagen
+// Quitar imagen
   document.getElementById("wpClearImgBtn").addEventListener("click", async () => {
     const slot = wpPrefs.mode === "split" ? wpEditSlot : null;
     if (slot) {
@@ -5126,12 +5132,17 @@ async function initWallpapers() {
       wpPrefs.preset = "none";
     }
     saveWpPrefs();
+    if (wpObjectUrl && !wpBlobs.desktop && !wpBlobs.mobile) {
+      URL.revokeObjectURL(wpObjectUrl);
+      wpObjectUrl = null;
+      wpCurrentBlob = null;
+      document.getElementById("wallpaperImg").removeAttribute("src");
+    }
     applyWallpaperVisuals();
     syncWallpaperControlsUI();
     setSyncStatus("ok", "Imagen eliminada", true);
   });
 }
-
     
     init();
   </script>

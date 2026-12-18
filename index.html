@@ -4739,9 +4739,11 @@ async function onUserAuthenticated(user) {
       }
     }
 /* =========================================================
-   FONDOS DE PANTALLA ADAPTATIVOS (PC + MÓVIL + INDEXEDDB)
+   FONDOS DE PANTALLA ADAPTATIVOS (SUPABASE STORAGE + CACHÉ LOCAL)
    ========================================================= */
+const WP_BUCKET = "wallpapers";
 const WP_PREFS_KEY = "bitacora_wallpaper_prefs_v1";
+const WP_LOCAL_REVS_PREFIX = "bitacora_wp_revs_v1_";
 const WP_DB_NAME = "bitacora_wallpapers_db";
 const WP_STORE = "images";
 
@@ -4754,7 +4756,7 @@ const WP_PRESETS = {
 };
 
 const DEFAULT_WP_PREFS = {
-  mode: "auto", // "auto" (misma imagen) | "split" (PC y móvil separados)
+  mode: "auto", // "auto" | "split"
   preset: "none",
   desktopPos: "50% 50%",
   mobilePos: "50% 50%",
@@ -4763,15 +4765,46 @@ const DEFAULT_WP_PREFS = {
   blur: 0,
   dim: 0.20,
   glassAlpha: 0.34,
-  glassBlur: 34
+  glassBlur: 34,
+  desktopPath: null,
+  mobilePath: null,
+  desktopRev: 0,
+  mobileRev: 0
 };
 
 let wpPrefs = { ...DEFAULT_WP_PREFS };
-let wpEditSlot = "desktop"; // "desktop" | "mobile"
+let wpEditSlot = "desktop";
 let wpObjectUrl = null;
-    let wpCurrentBlob = null;
+let wpCurrentBlob = null;
 let wpBlobs = { desktop: null, mobile: null };
+let wpSyncTimer = null;
 const mobileMQ = window.matchMedia("(max-width: 768px)");
+
+function getWpPrefsStorageKey(userId = currentUser?.id) {
+  return userId ? `${WP_PREFS_KEY}_${userId}` : WP_PREFS_KEY;
+}
+
+function getWpIdbKey(slot, userId = currentUser?.id) {
+  return userId ? `${userId}:${slot}` : slot;
+}
+
+function getLocalWpRevs(userId) {
+  if (!userId) return { desktop: 0, mobile: 0 };
+  try {
+    const parsed = JSON.parse(localStorage.getItem(`${WP_LOCAL_REVS_PREFIX}${userId}`));
+    return {
+      desktop: Number(parsed?.desktop) || 0,
+      mobile: Number(parsed?.mobile) || 0
+    };
+  } catch {
+    return { desktop: 0, mobile: 0 };
+  }
+}
+
+function setLocalWpRevs(userId, revs) {
+  if (!userId) return;
+  localStorage.setItem(`${WP_LOCAL_REVS_PREFIX}${userId}`, JSON.stringify(revs));
+}
 
 function openWallpaperDB() {
   return new Promise((resolve, reject) => {
@@ -4855,23 +4888,64 @@ function compressWallpaperFile(file, maxSide) {
   });
 }
 
-function saveWpPrefs() {
-  localStorage.setItem(WP_PREFS_KEY, JSON.stringify(wpPrefs));
+async function pushWpPrefsToCloud() {
+  if (!currentUser) return;
+  const payload = { ...wpPrefs, updatedAt: new Date().toISOString() };
+  const { data, error } = await sb.auth.updateUser({
+    data: { wallpaper_prefs: payload }
+  });
+  if (error) {
+    console.error("Error al sincronizar ajustes de fondo:", error);
+    setSyncStatus("error", "Error al sincronizar fondo", true);
+  } else if (data?.user) {
+    currentUser = data.user;
+  }
 }
 
-function loadWpPrefs() {
+function saveWpPrefs(immediateCloud = false) {
+  localStorage.setItem(getWpPrefsStorageKey(), JSON.stringify(wpPrefs));
+  if (!currentUser) return;
+
+  clearTimeout(wpSyncTimer);
+  if (immediateCloud) {
+    pushWpPrefsToCloud();
+  } else {
+    wpSyncTimer = setTimeout(pushWpPrefsToCloud, 700);
+  }
+}
+
+function loadWpPrefs(userId = currentUser?.id) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(WP_PREFS_KEY));
+    const parsed = JSON.parse(localStorage.getItem(getWpPrefsStorageKey(userId)));
     if (parsed && typeof parsed === "object") {
       wpPrefs = { ...DEFAULT_WP_PREFS, ...parsed };
+      return;
     }
-  } catch {
-    wpPrefs = { ...DEFAULT_WP_PREFS };
-  }
+  } catch {}
+  wpPrefs = { ...DEFAULT_WP_PREFS };
 }
 
 function getActiveDeviceSlot() {
   return mobileMQ.matches ? "mobile" : "desktop";
+}
+
+function releaseWallpaperObjectUrl() {
+  if (wpObjectUrl) {
+    URL.revokeObjectURL(wpObjectUrl);
+    wpObjectUrl = null;
+  }
+  wpCurrentBlob = null;
+  const imgEl = document.getElementById("wallpaperImg");
+  if (imgEl) imgEl.removeAttribute("src");
+}
+
+function clearWallpaperOnLogout() {
+  clearTimeout(wpSyncTimer);
+  wpPrefs = { ...DEFAULT_WP_PREFS };
+  wpBlobs = { desktop: null, mobile: null };
+  releaseWallpaperObjectUrl();
+  applyWallpaperVisuals();
+  syncWallpaperControlsUI();
 }
 
 function applyWallpaperVisuals() {
@@ -4900,7 +4974,7 @@ function applyWallpaperVisuals() {
   root.style.setProperty("--wp-zoom", String(zoom));
   root.style.setProperty("--wp-pos", pos);
 
-if (wpPrefs.preset !== "custom" && WP_PRESETS[wpPrefs.preset]) {
+  if (wpPrefs.preset !== "custom" && WP_PRESETS[wpPrefs.preset]) {
     imgEl.classList.remove("visible");
     presetEl.style.background = WP_PRESETS[wpPrefs.preset];
     presetEl.classList.add("visible");
@@ -4978,6 +5052,68 @@ function closeWallpaperModal() {
   document.getElementById("wallpaperOverlay").classList.add("hidden");
 }
 
+async function syncWallpaperFromCloud(user) {
+  if (!user) return;
+  const userId = user.id;
+
+  // 1) Carga rápida desde caché local de este usuario
+  loadWpPrefs(userId);
+  wpBlobs.desktop = await idbGetWp(getWpIdbKey("desktop", userId));
+  wpBlobs.mobile = await idbGetWp(getWpIdbKey("mobile", userId));
+
+  // 2) Aplicar ajustes guardados en Supabase Auth (user_metadata)
+  const remotePrefs = user.user_metadata?.wallpaper_prefs;
+  if (remotePrefs && typeof remotePrefs === "object") {
+    wpPrefs = { ...DEFAULT_WP_PREFS, ...remotePrefs };
+    localStorage.setItem(getWpPrefsStorageKey(userId), JSON.stringify(wpPrefs));
+  }
+
+  applyWallpaperVisuals();
+  syncWallpaperControlsUI();
+
+  // 3) Descargar/borrar imágenes solo si cambió la versión (rev)
+  const localRevs = getLocalWpRevs(userId);
+  let revsChanged = false;
+  let blobsChanged = false;
+
+  for (const slot of ["desktop", "mobile"]) {
+    const remotePath = wpPrefs[`${slot}Path`];
+    const remoteRev = Number(wpPrefs[`${slot}Rev`]) || 0;
+
+    if (!remotePath || remoteRev === 0) {
+      if (wpBlobs[slot] || localRevs[slot] !== 0) {
+        await idbDeleteWp(getWpIdbKey(slot, userId));
+        wpBlobs[slot] = null;
+        localRevs[slot] = 0;
+        revsChanged = true;
+        blobsChanged = true;
+      }
+      continue;
+    }
+
+    const needsDownload = !wpBlobs[slot] || localRevs[slot] !== remoteRev;
+    if (needsDownload) {
+      const { data: blob, error } = await sb.storage.from(WP_BUCKET).download(remotePath);
+      if (!error && blob) {
+        await idbPutWp(getWpIdbKey(slot, userId), blob);
+        wpBlobs[slot] = blob;
+        localRevs[slot] = remoteRev;
+        revsChanged = true;
+        blobsChanged = true;
+      } else if (error) {
+        console.error(`Error al descargar fondo (${slot}):`, error);
+      }
+    }
+  }
+
+  if (revsChanged) setLocalWpRevs(userId, localRevs);
+  if (blobsChanged) {
+    if (!wpBlobs.desktop && !wpBlobs.mobile) releaseWallpaperObjectUrl();
+    applyWallpaperVisuals();
+    syncWallpaperControlsUI();
+  }
+}
+
 async function handleWallpaperFile(file) {
   if (!file || !file.type.startsWith("image/")) {
     setSyncStatus("error", "Selecciona una imagen válida", true);
@@ -4989,33 +5125,58 @@ async function handleWallpaperFile(file) {
     const slot = wpPrefs.mode === "split" ? wpEditSlot : "desktop";
     const maxSide = slot === "mobile" ? 1400 : 1920;
     const optimized = await compressWallpaperFile(file, maxSide);
-    await idbPutWp(slot, optimized);
+    const rev = Date.now();
+
+    if (currentUser) {
+      setSyncStatus("syncing", "Subiendo fondo a la nube...");
+      const ext = optimized.type === "image/jpeg" ? "jpg" : "webp";
+      const newPath = `${currentUser.id}/${slot}_${rev}.${ext}`;
+      const oldPath = wpPrefs[`${slot}Path`];
+
+      const { error: uploadError } = await sb.storage
+        .from(WP_BUCKET)
+        .upload(newPath, optimized, {
+          contentType: optimized.type || "image/webp",
+          cacheControl: "31536000",
+          upsert: true
+        });
+
+      if (uploadError) throw uploadError;
+
+      if (oldPath && oldPath !== newPath) {
+        await sb.storage.from(WP_BUCKET).remove([oldPath]);
+      }
+
+      wpPrefs[`${slot}Path`] = newPath;
+      wpPrefs[`${slot}Rev`] = rev;
+
+      const revs = getLocalWpRevs(currentUser.id);
+      revs[slot] = rev;
+      setLocalWpRevs(currentUser.id, revs);
+    }
+
+    await idbPutWp(getWpIdbKey(slot), optimized);
     wpBlobs[slot] = optimized;
     wpPrefs.preset = "custom";
-    saveWpPrefs();
+    saveWpPrefs(true);
     applyWallpaperVisuals();
     syncWallpaperControlsUI();
-    setSyncStatus("ok", "Fondo actualizado", true);
+    setSyncStatus("ok", "Fondo sincronizado en la nube", true);
   } catch (err) {
     console.error(err);
-    setSyncStatus("error", "No se pudo guardar el fondo", true);
+    setSyncStatus("error", "No se pudo subir el fondo", true);
   }
 }
 
 async function initWallpapers() {
-  loadWpPrefs();
-  wpBlobs.desktop = await idbGetWp("desktop");
-  wpBlobs.mobile = await idbGetWp("mobile");
   applyWallpaperVisuals();
   syncWallpaperControlsUI();
 
-  // Cambia automáticamente al redimensionar o girar pantalla
   mobileMQ.addEventListener("change", () => {
     applyWallpaperVisuals();
     syncWallpaperControlsUI();
   });
 
-  // Parallax suave únicamente en PC (no interfiere con scroll táctil)
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.addEventListener("pointermove", (e) => {
@@ -5039,17 +5200,15 @@ async function initWallpapers() {
     if (e.key === "Escape") closeWallpaperModal();
   });
 
-  // Tabs de modo (Unificado vs Separados)
   document.querySelectorAll("#wpDeviceTabs .auth-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       wpPrefs.mode = btn.dataset.target;
-      saveWpPrefs();
+      saveWpPrefs(true);
       applyWallpaperVisuals();
       syncWallpaperControlsUI();
     });
   });
 
-  // Tabs de dispositivo cuando está en modo Separados
   document.querySelectorAll("#wpSlotTabs .auth-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       wpEditSlot = btn.dataset.slot;
@@ -5057,8 +5216,7 @@ async function initWallpapers() {
     });
   });
 
-  // Subida y Drag & Drop
- const dropzone = document.getElementById("wpDropzone");
+  const dropzone = document.getElementById("wpDropzone");
   const fileInput = document.getElementById("wpFileInput");
   fileInput.addEventListener("click", (e) => e.stopPropagation());
   dropzone.addEventListener("click", (e) => {
@@ -5086,42 +5244,39 @@ async function initWallpapers() {
     if (file) handleWallpaperFile(file);
   });
 
-  // Preajustes
   document.querySelectorAll("#wpPresetsGrid .wp-preset-swatch").forEach((sw) => {
     sw.addEventListener("click", () => {
       wpPrefs.preset = sw.dataset.preset;
-      saveWpPrefs();
+      saveWpPrefs(true);
       applyWallpaperVisuals();
       syncWallpaperControlsUI();
     });
   });
 
-  // Encuadre
   document.querySelectorAll("#wpPosChips .wp-pos-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const slot = wpPrefs.mode === "split" ? wpEditSlot : getActiveDeviceSlot();
       if (slot === "mobile") wpPrefs.mobilePos = btn.dataset.pos;
       else wpPrefs.desktopPos = btn.dataset.pos;
-      saveWpPrefs();
+      saveWpPrefs(true);
       applyWallpaperVisuals();
       syncWallpaperControlsUI();
     });
   });
 
-  // Sliders en vivo
   document.getElementById("wpGlassSlider").addEventListener("input", (e) => {
     const pct = Number(e.target.value);
     wpPrefs.glassAlpha = Number((pct / 100).toFixed(2));
     document.getElementById("wpGlassVal").textContent = `${pct}%`;
     document.documentElement.style.setProperty("--glass-alpha", String(wpPrefs.glassAlpha));
-    saveWpPrefs();
+    saveWpPrefs(false);
   });
 
   document.getElementById("wpBlurSlider").addEventListener("input", (e) => {
     wpPrefs.blur = Number(e.target.value);
     document.getElementById("wpBlurVal").textContent = `${wpPrefs.blur} px`;
     document.documentElement.style.setProperty("--wp-blur", `${wpPrefs.blur}px`);
-    saveWpPrefs();
+    saveWpPrefs(false);
   });
 
   document.getElementById("wpDimSlider").addEventListener("input", (e) => {
@@ -5129,7 +5284,7 @@ async function initWallpapers() {
     wpPrefs.dim = Number((pct / 100).toFixed(2));
     document.getElementById("wpDimVal").textContent = `${pct}%`;
     document.documentElement.style.setProperty("--wp-dim", String(wpPrefs.dim));
-    saveWpPrefs();
+    saveWpPrefs(false);
   });
 
   document.getElementById("wpZoomSlider").addEventListener("input", (e) => {
@@ -5142,31 +5297,34 @@ async function initWallpapers() {
     if (slot === getActiveDeviceSlot()) {
       document.documentElement.style.setProperty("--wp-zoom", String(val));
     }
-    saveWpPrefs();
+    saveWpPrefs(false);
   });
 
-// Quitar imagen
   document.getElementById("wpClearImgBtn").addEventListener("click", async () => {
-    const slot = wpPrefs.mode === "split" ? wpEditSlot : null;
-    if (slot) {
-      await idbDeleteWp(slot);
-      wpBlobs[slot] = null;
-    } else {
-      await idbDeleteWp("desktop");
-      await idbDeleteWp("mobile");
-      wpBlobs.desktop = null;
-      wpBlobs.mobile = null;
+    const slotsToClear = wpPrefs.mode === "split" ? [wpEditSlot] : ["desktop", "mobile"];
+    const pathsToRemove = [];
+    const revs = currentUser ? getLocalWpRevs(currentUser.id) : null;
+
+    for (const s of slotsToClear) {
+      await idbDeleteWp(getWpIdbKey(s));
+      wpBlobs[s] = null;
+      if (wpPrefs[`${s}Path`]) pathsToRemove.push(wpPrefs[`${s}Path`]);
+      wpPrefs[`${s}Path`] = null;
+      wpPrefs[`${s}Rev`] = 0;
+      if (revs) revs[s] = 0;
     }
+
+    if (currentUser && revs) setLocalWpRevs(currentUser.id, revs);
+    if (currentUser && pathsToRemove.length > 0) {
+      await sb.storage.from(WP_BUCKET).remove(pathsToRemove);
+    }
+
     if (!wpBlobs.desktop && !wpBlobs.mobile) {
       wpPrefs.preset = "none";
+      releaseWallpaperObjectUrl();
     }
-    saveWpPrefs();
-    if (wpObjectUrl && !wpBlobs.desktop && !wpBlobs.mobile) {
-      URL.revokeObjectURL(wpObjectUrl);
-      wpObjectUrl = null;
-      wpCurrentBlob = null;
-      document.getElementById("wallpaperImg").removeAttribute("src");
-    }
+
+    saveWpPrefs(true);
     applyWallpaperVisuals();
     syncWallpaperControlsUI();
     setSyncStatus("ok", "Imagen eliminada", true);

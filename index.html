@@ -2207,6 +2207,11 @@
 [data-theme="light"] {
   --glass-rgb: 255, 255, 255;
   --glass-alpha: 0.42;
+  --glass-surface: rgba(var(--glass-rgb), var(--glass-alpha));
+  --glass-surface-elevated: rgba(var(--glass-rgb), min(0.92, calc(var(--glass-alpha) + 0.16)));
+  --glass-menu: rgba(var(--glass-rgb), min(0.94, calc(var(--glass-alpha) + 0.28)));
+  --thead-bg: rgba(var(--glass-rgb), min(0.92, calc(var(--glass-alpha) + 0.22)));
+  --island-bg: rgba(var(--glass-rgb), min(0.90, calc(var(--glass-alpha) + 0.20)));
   --glass-input: rgba(255, 255, 255, 0.38);
   --glass-input-hover: rgba(255, 255, 255, 0.58);
   --glass-input-focus: rgba(255, 255, 255, 0.78);
@@ -4688,8 +4693,9 @@ tbody tr {
       renderTable();
     });
 
-    async function init() {
+  async function init() {
       initTheme();
+      await initWallpapers();
       loadSavedWidgetOrder();
       initDraggableIslands();
       document.getElementById("yearSelect").value = String(state.year);
@@ -4700,7 +4706,6 @@ tbody tr {
         await onUserAuthenticated(session.user);
       }
     }
-
 /* =========================================================
    FONDOS DE PANTALLA ADAPTATIVOS (PC + MÓVIL + INDEXEDDB)
    ========================================================= */

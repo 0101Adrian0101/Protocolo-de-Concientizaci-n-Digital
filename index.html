@@ -2159,9 +2159,485 @@
         grid-template-columns: 1fr;
       }
     }
+/* =========================================================
+   SISTEMA DE FONDOS (PC + MÓVIL) Y LIQUID GLASS REFORZADO
+   ========================================================= */
+:root {
+  --glass-rgb: 18, 22, 34;
+  --glass-alpha: 0.34;
+  --glass-blur: 34px;
+  --glass-sat: 220%;
+  --glass-surface: rgba(var(--glass-rgb), var(--glass-alpha));
+  --glass-surface-elevated: rgba(var(--glass-rgb), min(0.86, calc(var(--glass-alpha) + 0.14)));
+  --glass-menu: rgba(var(--glass-rgb), min(0.92, calc(var(--glass-alpha) + 0.28)));
+  --glass-input: rgba(6, 9, 18, 0.36);
+  --glass-input-hover: rgba(14, 18, 30, 0.50);
+  --glass-input-focus: rgba(12, 16, 28, 0.68);
+  --thead-bg: rgba(var(--glass-rgb), min(0.90, calc(var(--glass-alpha) + 0.22)));
+  --island-bg: rgba(var(--glass-rgb), min(0.86, calc(var(--glass-alpha) + 0.20)));
+  --modal-card: rgba(var(--glass-rgb), 0.72);
+
+  /* Reflejo especular multi-borde tipo cristal grueso */
+  --rim-border: rgba(255, 255, 255, 0.20);
+  --rim-border-strong: rgba(255, 255, 255, 0.30);
+  --rim-highlight:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.14),
+    inset -1px 0 0 0 rgba(255, 255, 255, 0.06);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0.00) 64%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  --card-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.48);
+  --table-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.54);
+
+  /* Variables dinámicas del fondo de pantalla */
+  --wp-blur: 0px;
+  --wp-dim: 0.20;
+  --wp-zoom: 1;
+  --wp-pos: 50% 50%;
+  --wp-px: 0px;
+  --wp-py: 0px;
+}
+
+[data-theme="light"] {
+  --glass-rgb: 255, 255, 255;
+  --glass-alpha: 0.42;
+  --glass-input: rgba(255, 255, 255, 0.38);
+  --glass-input-hover: rgba(255, 255, 255, 0.58);
+  --glass-input-focus: rgba(255, 255, 255, 0.78);
+  --modal-card: rgba(255, 255, 255, 0.70);
+  --rim-border: rgba(255, 255, 255, 0.78);
+  --rim-border-strong: rgba(255, 255, 255, 0.94);
+  --rim-highlight:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.65),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.14) 40%,
+    rgba(255, 255, 255, 0.02) 70%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  --card-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18);
+  --table-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.20);
+}
+
+/* Capa fija del wallpaper (compatible con iOS Safari, Android y PC) */
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-gradient);
+}
+
+.wallpaper-img {
+  position: absolute;
+  inset: calc(-1 * (var(--wp-blur) * 2 + 12px));
+  width: calc(100% + (var(--wp-blur) * 4 + 24px));
+  height: calc(100% + (var(--wp-blur) * 4 + 24px));
+  object-fit: cover;
+  object-position: var(--wp-pos);
+  filter: blur(var(--wp-blur)) saturate(112%);
+  transform: translate3d(var(--wp-px), var(--wp-py), 0) scale(var(--wp-zoom));
+  opacity: 0;
+  transition:
+    opacity 0.55s var(--spring-smooth),
+    filter 0.25s ease,
+    object-position 0.32s var(--spring-smooth),
+    transform 0.18s ease-out;
+  will-change: transform, opacity;
+}
+
+.wallpaper-img.visible {
+  opacity: 1;
+}
+
+.wallpaper-preset-layer {
+  position: absolute;
+  inset: calc(-1 * (var(--wp-blur) * 2 + 12px));
+  opacity: 0;
+  filter: blur(var(--wp-blur));
+  transform: translate3d(var(--wp-px), var(--wp-py), 0) scale(var(--wp-zoom));
+  transition: opacity 0.55s var(--spring-smooth), background 0.5s ease;
+}
+
+.wallpaper-preset-layer.visible {
+  opacity: 1;
+}
+
+.wallpaper-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(4, 6, 12, var(--wp-dim));
+  transition: background 0.25s ease;
+}
+
+[data-theme="light"] .wallpaper-scrim {
+  background: rgba(242, 246, 252, var(--wp-dim));
+}
+
+body.has-custom-wallpaper .ambient-bg .orb {
+  opacity: 0.10;
+}
+
+/* Superficies con efecto Liquid Glass mucho más marcado (sin recortar dropdowns) */
+.stat-card,
+.period-banner,
+.controls-panel,
+.table-card,
+.settings-menu,
+.export-menu,
+.auth-card,
+.save-badge,
+.btn-settings-icon {
+  background-image: var(--glass-sheen);
+  background-color: var(--glass-surface);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border-color: var(--rim-border);
+  box-shadow: var(--rim-highlight), var(--card-shadow);
+}
+
+.table-card {
+  box-shadow: var(--rim-highlight), var(--table-shadow);
+}
+
+.settings-menu,
+.export-menu {
+  background-color: var(--glass-menu);
+  backdrop-filter: blur(calc(var(--glass-blur) + 12px)) saturate(240%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 12px)) saturate(240%);
+  border-color: var(--rim-border-strong);
+}
+
+.auth-card {
+  background-color: var(--modal-card);
+  backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(230%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(230%);
+  border-color: var(--rim-border-strong);
+}
+
+thead th {
+  background-color: var(--thead-bg);
+  backdrop-filter: blur(calc(var(--glass-blur) - 4px)) saturate(210%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) - 4px)) saturate(210%);
+  border-bottom-color: var(--rim-border);
+}
+
+body.has-custom-wallpaper .title-subtitle {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] body.has-custom-wallpaper .title-subtitle {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+}
+
+/* Animaciones pulidas con entrada escalonada e interacción táctil */
+.widget-island:nth-child(1) { animation-delay: 0.02s; }
+.widget-island:nth-child(2) { animation-delay: 0.06s; }
+.widget-island:nth-child(3) { animation-delay: 0.10s; }
+.widget-island:nth-child(4) { animation-delay: 0.14s; }
+.widget-island:nth-child(5) { animation-delay: 0.18s; }
+
+.stat-card {
+  transition:
+    transform 0.36s var(--spring-snappy),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.32s var(--spring-smooth);
+}
+
+@media (hover: hover) {
+  .stat-card:hover {
+    transform: translateY(-3px) scale(1.012);
+    border-color: var(--rim-border-strong);
+    box-shadow: var(--rim-highlight), 0 26px 52px -12px rgba(0, 0, 0, 0.52);
+  }
+}
+
+.stat-card.money-card:active {
+  transform: scale(0.975);
+}
+
+.period-banner,
+.controls-panel {
+  transition:
+    transform 0.35s var(--spring-smooth),
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s var(--spring-smooth);
+}
+
+tbody tr {
+  transition:
+    background-color 0.22s var(--ease-out-ios),
+    border-color 0.22s ease,
+    box-shadow 0.25s var(--spring-smooth),
+    transform 0.28s var(--spring-snappy);
+}
+
+@media (max-width: 680px) {
+  .table-card {
+    background-image: none;
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  tbody tr {
+    background-image: var(--glass-sheen);
+    background-color: var(--glass-surface);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    border-color: var(--rim-border);
+    box-shadow: var(--rim-highlight), 0 12px 26px -10px rgba(0, 0, 0, 0.32);
+  }
+
+  tbody tr:active {
+    transform: scale(0.988);
+  }
+}
+
+/* Modal de Fondo con vista previa en vivo (backdrop ligero) */
+.wallpaper-overlay {
+  background: rgba(4, 6, 12, 0.24);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 24px;
+}
+
+.wallpaper-card {
+  max-width: 410px;
+  padding: 24px 22px;
+}
+
+.wp-dropzone {
+  position: relative;
+  border: 1.5px dashed var(--rim-border-strong);
+  border-radius: 18px;
+  background: var(--glass-input);
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 14px;
+  transition: all 0.28s var(--spring-snappy);
+}
+
+.wp-dropzone:hover,
+.wp-dropzone.is-dragover {
+  border-color: var(--ios-blue);
+  background: var(--toggle-active-bg);
+  transform: scale(1.01);
+}
+
+.wp-dropzone strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.wp-dropzone small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.wp-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wp-preset-swatch {
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--rim-border);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.26s var(--spring-snappy), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wp-preset-swatch:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.wp-preset-swatch.active {
+  border-color: var(--ios-blue);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.30);
+}
+
+.wp-pos-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.wp-pos-btn {
+  background: var(--glass-input);
+  border: 1px solid var(--rim-border);
+  color: var(--text-secondary);
+  border-radius: 10px;
+  padding: 7px 6px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.24s var(--spring-snappy);
+}
+
+.wp-pos-btn.active {
+  background: var(--toggle-active-bg);
+  border-color: var(--ios-blue);
+  color: var(--toggle-active-color);
+}
+
+.wp-slider-group {
+  margin-bottom: 12px;
+}
+
+.wp-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.wp-slider-head span:last-child {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-range {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+[data-theme="light"] .wp-range {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+.wp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ios-blue);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring-snappy);
+}
+
+.wp-range::-webkit-slider-thumb:active {
+  transform: scale(1.18);
+}
+
+.wp-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.wp-device-badge {
+  font-size: 0.73rem;
+  color: var(--ios-blue);
+  font-weight: 600;
+  margin: -10px 0 12px;
+}
+
+.wp-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.wp-modal-header h2 {
+  font-size: 1.24rem;
+  margin: 0;
+}
+
+.wp-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--rim-border);
+  background: var(--btn-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s var(--spring-snappy), background 0.2s ease;
+}
+
+.wp-close-btn:hover {
+  background: var(--btn-hover);
+  transform: scale(1.08);
+}
+
+@media (max-width: 768px) {
+  .wallpaper-overlay {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .wallpaper-card {
+    max-width: 100%;
+    max-height: 76dvh;
+    border-radius: 26px;
+    padding: 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+    body.has-custom-wallpaper .ambient-bg {
+  background: transparent;
+}
+    
   </style>
 </head>
 <body>
+
+<!-- Capa fija para fondos de pantalla (PC / Móvil) -->
+<div class="wallpaper-layer" id="wallpaperLayer" aria-hidden="true">
+  <div class="wallpaper-preset-layer" id="wallpaperPresetLayer"></div>
+  <img class="wallpaper-img" id="wallpaperImg" alt="" decoding="async" />
+  <div class="wallpaper-scrim" id="wallpaperScrim"></div>
+</div>
+  
   <!-- Orbes ambientales Liquid Glass -->
   <div class="ambient-bg">
     <div class="orb orb-1"></div>
@@ -2287,6 +2763,75 @@
     </div>
   </div>
 
+  <!-- Panel flotante de Fondo de pantalla (vista previa en tiempo real) -->
+<div class="auth-overlay wallpaper-overlay hidden" id="wallpaperOverlay">
+  <div class="auth-card wallpaper-card">
+    <div class="wp-modal-header">
+      <h2>Fondo de pantalla</h2>
+      <button type="button" class="wp-close-btn" id="closeWallpaperBtn" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="auth-tabs" id="wpDeviceTabs" style="margin-bottom: 16px;">
+      <button type="button" class="auth-tab active" data-target="auto">PC y Móvil</button>
+      <button type="button" class="auth-tab" data-target="split">Separados</button>
+    </div>
+
+    <div class="auth-tabs hidden" id="wpSlotTabs" style="margin-bottom: 14px;">
+      <button type="button" class="auth-tab active" data-slot="desktop">Escritorio (PC)</button>
+      <button type="button" class="auth-tab" data-slot="mobile">Móvil</button>
+    </div>
+
+    <div class="wp-device-badge" id="wpActiveDeviceHint">Mostrando ajuste unificado</div>
+
+    <div class="wp-dropzone" id="wpDropzone" role="button" tabindex="0">
+      <input type="file" id="wpFileInput" accept="image/*" hidden />
+      <strong id="wpDropzoneTitle">Subir o arrastrar una imagen</strong>
+      <small>Se optimiza automáticamente para móvil y PC (local en tu dispositivo)</small>
+    </div>
+
+    <div class="wp-presets-grid" id="wpPresetsGrid">
+      <button type="button" class="wp-preset-swatch active" data-preset="none" title="Orbes originales" style="background: radial-gradient(circle at 30% 20%, #0A84FF, #040508 75%);"></button>
+      <button type="button" class="wp-preset-swatch" data-preset="aurora" title="Aurora" style="background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 45%, #ec4899 100%);"></button>
+      <button type="button" class="wp-preset-swatch" data-preset="ocean" title="Océano profundo" style="background: linear-gradient(160deg, #0284c7 0%, #0f172a 55%, #14b8a6 100%);"></button>
+      <button type="button" class="wp-preset-swatch" data-preset="sunset" title="Atardecer" style="background: linear-gradient(135deg, #f97316 0%, #db2777 55%, #312e81 100%);"></button>
+      <button type="button" class="wp-preset-swatch" data-preset="emerald" title="Esmeralda" style="background: linear-gradient(145deg, #064e3b 0%, #0f172a 50%, #10b981 100%);"></button>
+    </div>
+
+    <div style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Encuadre de imagen</div>
+    <div class="wp-pos-chips" id="wpPosChips">
+      <button type="button" class="wp-pos-btn" data-pos="50% 15%">Arriba</button>
+      <button type="button" class="wp-pos-btn active" data-pos="50% 50%">Centro</button>
+      <button type="button" class="wp-pos-btn" data-pos="50% 85%">Abajo</button>
+    </div>
+
+    <div class="wp-slider-group">
+      <div class="wp-slider-head"><span>Transparencia Liquid Glass</span><span id="wpGlassVal">34%</span></div>
+      <input type="range" class="wp-range" id="wpGlassSlider" min="14" max="72" step="1" value="34" />
+    </div>
+
+    <div class="wp-slider-group">
+      <div class="wp-slider-head"><span>Desenfoque del fondo</span><span id="wpBlurVal">0 px</span></div>
+      <input type="range" class="wp-range" id="wpBlurSlider" min="0" max="24" step="1" value="0" />
+    </div>
+
+    <div class="wp-slider-group">
+      <div class="wp-slider-head"><span>Contraste / Oscurecimiento</span><span id="wpDimVal">20%</span></div>
+      <input type="range" class="wp-range" id="wpDimSlider" min="0" max="68" step="1" value="20" />
+    </div>
+
+    <div class="wp-slider-group">
+      <div class="wp-slider-head"><span>Zoom del fondo</span><span id="wpZoomVal">100%</span></div>
+      <input type="range" class="wp-range" id="wpZoomSlider" min="100" max="135" step="1" value="100" />
+    </div>
+
+    <div class="wp-actions-row">
+      <button type="button" class="btn" id="wpClearImgBtn">Quitar imagen</button>
+      <button type="button" class="btn btn-primary" id="wpDoneBtn" style="padding: 10px 14px; border-radius: 999px;">Listo</button>
+    </div>
+  </div>
+</div>
+
+  
   <div class="container">
     <!-- Encabezado principal fijo con estado y configuración -->
     <header class="header">
@@ -2337,6 +2882,19 @@
 
             <!-- Opciones agrupadas -->
             <div class="settings-group">
+
+<!-- Opción Fondo de pantalla -->
+<button type="button" class="settings-item clickable" id="openWallpaperBtn">
+  <div class="settings-item-left">
+    <span class="settings-icon-box indigo">🖼️</span>
+    <div class="settings-item-labels">
+      <strong>Fondo de pantalla</strong>
+      <small id="settingsWallpaperSummary">Orbes originales</small>
+    </div>
+  </div>
+  <span style="color: var(--text-secondary); font-weight: 700;">›</span>
+</button>
+              
               <!-- Opción Periodo -->
               <button type="button" class="settings-item clickable" id="openPeriodSettingsBtn">
                 <div class="settings-item-left">
@@ -4143,6 +4701,433 @@
       }
     }
 
+/* =========================================================
+   FONDOS DE PANTALLA ADAPTATIVOS (PC + MÓVIL + INDEXEDDB)
+   ========================================================= */
+const WP_PREFS_KEY = "bitacora_wallpaper_prefs_v1";
+const WP_DB_NAME = "bitacora_wallpapers_db";
+const WP_STORE = "images";
+
+const WP_PRESETS = {
+  none: "",
+  aurora: "radial-gradient(at 18% 20%, #0ea5e9 0px, transparent 52%), radial-gradient(at 82% 16%, #ec4899 0px, transparent 48%), radial-gradient(at 55% 84%, #6366f1 0px, transparent 56%), #0b1020",
+  ocean: "radial-gradient(at 22% 12%, #0284c7 0px, transparent 54%), radial-gradient(at 85% 78%, #14b8a6 0px, transparent 50%), linear-gradient(160deg, #061326 0%, #0f172a 100%)",
+  sunset: "radial-gradient(at 15% 15%, #f97316 0px, transparent 52%), radial-gradient(at 84% 30%, #db2777 0px, transparent 52%), linear-gradient(145deg, #1e1b4b 0%, #090d1a 100%)",
+  emerald: "radial-gradient(at 12% 82%, #10b981 0px, transparent 52%), radial-gradient(at 82% 18%, #047857 0px, transparent 50%), linear-gradient(155deg, #031511 0%, #0b1218 100%)"
+};
+
+const DEFAULT_WP_PREFS = {
+  mode: "auto", // "auto" (misma imagen) | "split" (PC y móvil separados)
+  preset: "none",
+  desktopPos: "50% 50%",
+  mobilePos: "50% 50%",
+  desktopZoom: 1,
+  mobileZoom: 1,
+  blur: 0,
+  dim: 0.20,
+  glassAlpha: 0.34,
+  glassBlur: 34
+};
+
+let wpPrefs = { ...DEFAULT_WP_PREFS };
+let wpEditSlot = "desktop"; // "desktop" | "mobile"
+let wpObjectUrl = null;
+let wpBlobs = { desktop: null, mobile: null };
+const mobileMQ = window.matchMedia("(max-width: 768px)");
+
+function openWallpaperDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(WP_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(WP_STORE)) {
+        req.result.createObjectStore(WP_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGetWp(key) {
+  try {
+    const db = await openWallpaperDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(WP_STORE, "readonly");
+      const r = tx.objectStore(WP_STORE).get(key);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => reject(r.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function idbPutWp(key, blob) {
+  const db = await openWallpaperDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WP_STORE, "readwrite");
+    tx.objectStore(WP_STORE).put(blob, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDeleteWp(key) {
+  const db = await openWallpaperDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(WP_STORE, "readwrite");
+    tx.objectStore(WP_STORE).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function compressWallpaperFile(file, maxSide) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(
+          (blob) => {
+            if (blob) return resolve(blob);
+            canvas.toBlob(
+              (fb) => (fb ? resolve(fb) : reject(new Error("Compresión fallida"))),
+              "image/jpeg",
+              0.84
+            );
+          },
+          "image/webp",
+          0.84
+        );
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function saveWpPrefs() {
+  localStorage.setItem(WP_PREFS_KEY, JSON.stringify(wpPrefs));
+}
+
+function loadWpPrefs() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(WP_PREFS_KEY));
+    if (parsed && typeof parsed === "object") {
+      wpPrefs = { ...DEFAULT_WP_PREFS, ...parsed };
+    }
+  } catch {
+    wpPrefs = { ...DEFAULT_WP_PREFS };
+  }
+}
+
+function getActiveDeviceSlot() {
+  return mobileMQ.matches ? "mobile" : "desktop";
+}
+
+function applyWallpaperVisuals() {
+  const root = document.documentElement;
+  const imgEl = document.getElementById("wallpaperImg");
+  const presetEl = document.getElementById("wallpaperPresetLayer");
+  const summaryEl = document.getElementById("settingsWallpaperSummary");
+  if (!imgEl || !presetEl) return;
+
+  const activeSlot = getActiveDeviceSlot();
+  const isSplit = wpPrefs.mode === "split";
+
+  let blobToShow = null;
+  if (isSplit) {
+    blobToShow = wpBlobs[activeSlot] || wpBlobs.desktop || wpBlobs.mobile;
+  } else {
+    blobToShow = wpBlobs.desktop || wpBlobs.mobile;
+  }
+
+  const pos = activeSlot === "mobile" ? wpPrefs.mobilePos : wpPrefs.desktopPos;
+  const zoom = activeSlot === "mobile" ? wpPrefs.mobileZoom : wpPrefs.desktopZoom;
+
+  root.style.setProperty("--glass-alpha", String(wpPrefs.glassAlpha));
+  root.style.setProperty("--wp-blur", `${wpPrefs.blur}px`);
+  root.style.setProperty("--wp-dim", String(wpPrefs.dim));
+  root.style.setProperty("--wp-zoom", String(zoom));
+  root.style.setProperty("--wp-pos", pos);
+
+  if (wpPrefs.preset !== "custom" && WP_PRESETS[wpPrefs.preset]) {
+    imgEl.classList.remove("visible");
+    presetEl.style.background = WP_PRESETS[wpPrefs.preset];
+    presetEl.classList.add("visible");
+    document.body.classList.add("has-custom-wallpaper");
+    if (summaryEl) summaryEl.textContent = `Preajuste: ${wpPrefs.preset}`;
+  } else if (blobToShow && wpPrefs.preset === "custom") {
+    if (wpObjectUrl) URL.revokeObjectURL(wpObjectUrl);
+    wpObjectUrl = URL.createObjectURL(blobToShow);
+    imgEl.src = wpObjectUrl;
+    imgEl.classList.add("visible");
+    presetEl.classList.remove("visible");
+    document.body.classList.add("has-custom-wallpaper");
+    if (summaryEl) {
+      summaryEl.textContent = isSplit ? "Imagen propia (PC y móvil)" : "Imagen personalizada";
+    }
+  } else {
+    imgEl.classList.remove("visible");
+    presetEl.classList.remove("visible");
+    document.body.classList.remove("has-custom-wallpaper");
+    if (summaryEl) summaryEl.textContent = "Orbes originales";
+  }
+}
+
+function syncWallpaperControlsUI() {
+  const isSplit = wpPrefs.mode === "split";
+  document.querySelectorAll("#wpDeviceTabs .auth-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.target === wpPrefs.mode);
+  });
+  document.getElementById("wpSlotTabs").classList.toggle("hidden", !isSplit);
+  document.querySelectorAll("#wpSlotTabs .auth-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.slot === wpEditSlot);
+  });
+
+  const hintEl = document.getElementById("wpActiveDeviceHint");
+  const targetSlot = isSplit ? wpEditSlot : getActiveDeviceSlot();
+  hintEl.textContent = isSplit
+    ? `Editando fondo para: ${wpEditSlot === "desktop" ? "Escritorio (PC)" : "Móvil"}`
+    : `Unificado • Encuadre y zoom de ${targetSlot === "mobile" ? "Móvil" : "PC"}`;
+
+  const currentPos = targetSlot === "mobile" ? wpPrefs.mobilePos : wpPrefs.desktopPos;
+  const currentZoom = targetSlot === "mobile" ? wpPrefs.mobileZoom : wpPrefs.desktopZoom;
+
+  document.querySelectorAll("#wpPresetsGrid .wp-preset-swatch").forEach((sw) => {
+    sw.classList.toggle("active", sw.dataset.preset === wpPrefs.preset);
+  });
+  document.querySelectorAll("#wpPosChips .wp-pos-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.pos === currentPos);
+  });
+
+  const glassPct = Math.round(wpPrefs.glassAlpha * 100);
+  const dimPct = Math.round(wpPrefs.dim * 100);
+  const zoomPct = Math.round(currentZoom * 100);
+
+  document.getElementById("wpGlassSlider").value = String(glassPct);
+  document.getElementById("wpGlassVal").textContent = `${glassPct}%`;
+  document.getElementById("wpBlurSlider").value = String(wpPrefs.blur);
+  document.getElementById("wpBlurVal").textContent = `${wpPrefs.blur} px`;
+  document.getElementById("wpDimSlider").value = String(dimPct);
+  document.getElementById("wpDimVal").textContent = `${dimPct}%`;
+  document.getElementById("wpZoomSlider").value = String(zoomPct);
+  document.getElementById("wpZoomVal").textContent = `${zoomPct}%`;
+}
+
+function openWallpaperModal() {
+  closeSettingsMenu();
+  wpEditSlot = getActiveDeviceSlot();
+  syncWallpaperControlsUI();
+  document.getElementById("wallpaperOverlay").classList.remove("hidden");
+}
+
+function closeWallpaperModal() {
+  document.getElementById("wallpaperOverlay").classList.add("hidden");
+}
+
+async function handleWallpaperFile(file) {
+  if (!file || !file.type.startsWith("image/")) {
+    setSyncStatus("error", "Selecciona una imagen válida", true);
+    return;
+  }
+
+  try {
+    setSyncStatus("syncing", "Optimizando imagen...");
+    const slot = wpPrefs.mode === "split" ? wpEditSlot : "desktop";
+    const maxSide = slot === "mobile" ? 1400 : 1920;
+    const optimized = await compressWallpaperFile(file, maxSide);
+    await idbPutWp(slot, optimized);
+    wpBlobs[slot] = optimized;
+    wpPrefs.preset = "custom";
+    saveWpPrefs();
+    applyWallpaperVisuals();
+    syncWallpaperControlsUI();
+    setSyncStatus("ok", "Fondo actualizado", true);
+  } catch (err) {
+    console.error(err);
+    setSyncStatus("error", "No se pudo guardar el fondo", true);
+  }
+}
+
+async function initWallpapers() {
+  loadWpPrefs();
+  wpBlobs.desktop = await idbGetWp("desktop");
+  wpBlobs.mobile = await idbGetWp("mobile");
+  applyWallpaperVisuals();
+  syncWallpaperControlsUI();
+
+  // Cambia automáticamente al redimensionar o girar pantalla
+  mobileMQ.addEventListener("change", () => {
+    applyWallpaperVisuals();
+    syncWallpaperControlsUI();
+  });
+
+  // Parallax suave únicamente en PC (no interfiere con scroll táctil)
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      if (!document.body.classList.contains("has-custom-wallpaper")) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * -14;
+      const ny = (e.clientY / window.innerHeight - 0.5) * -14;
+      document.documentElement.style.setProperty("--wp-px", `${nx.toFixed(1)}px`);
+      document.documentElement.style.setProperty("--wp-py", `${ny.toFixed(1)}px`);
+    }, { passive: true });
+  }
+
+  const overlay = document.getElementById("wallpaperOverlay");
+  document.getElementById("openWallpaperBtn").addEventListener("click", openWallpaperModal);
+  document.getElementById("closeWallpaperBtn").addEventListener("click", closeWallpaperModal);
+  document.getElementById("wpDoneBtn").addEventListener("click", closeWallpaperModal);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeWallpaperModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeWallpaperModal();
+  });
+
+  // Tabs de modo (Unificado vs Separados)
+  document.querySelectorAll("#wpDeviceTabs .auth-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      wpPrefs.mode = btn.dataset.target;
+      saveWpPrefs();
+      applyWallpaperVisuals();
+      syncWallpaperControlsUI();
+    });
+  });
+
+  // Tabs de dispositivo cuando está en modo Separados
+  document.querySelectorAll("#wpSlotTabs .auth-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      wpEditSlot = btn.dataset.slot;
+      syncWallpaperControlsUI();
+    });
+  });
+
+  // Subida y Drag & Drop
+  const dropzone = document.getElementById("wpDropzone");
+  const fileInput = document.getElementById("wpFileInput");
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleWallpaperFile(file);
+    fileInput.value = "";
+  });
+  ["dragenter", "dragover"].forEach((ev) => {
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("is-dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+    });
+  });
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleWallpaperFile(file);
+  });
+
+  // Preajustes
+  document.querySelectorAll("#wpPresetsGrid .wp-preset-swatch").forEach((sw) => {
+    sw.addEventListener("click", () => {
+      wpPrefs.preset = sw.dataset.preset;
+      saveWpPrefs();
+      applyWallpaperVisuals();
+      syncWallpaperControlsUI();
+    });
+  });
+
+  // Encuadre
+  document.querySelectorAll("#wpPosChips .wp-pos-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const slot = wpPrefs.mode === "split" ? wpEditSlot : getActiveDeviceSlot();
+      if (slot === "mobile") wpPrefs.mobilePos = btn.dataset.pos;
+      else wpPrefs.desktopPos = btn.dataset.pos;
+      saveWpPrefs();
+      applyWallpaperVisuals();
+      syncWallpaperControlsUI();
+    });
+  });
+
+  // Sliders en vivo
+  document.getElementById("wpGlassSlider").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    wpPrefs.glassAlpha = Number((pct / 100).toFixed(2));
+    document.getElementById("wpGlassVal").textContent = `${pct}%`;
+    document.documentElement.style.setProperty("--glass-alpha", String(wpPrefs.glassAlpha));
+    saveWpPrefs();
+  });
+
+  document.getElementById("wpBlurSlider").addEventListener("input", (e) => {
+    wpPrefs.blur = Number(e.target.value);
+    document.getElementById("wpBlurVal").textContent = `${wpPrefs.blur} px`;
+    document.documentElement.style.setProperty("--wp-blur", `${wpPrefs.blur}px`);
+    saveWpPrefs();
+  });
+
+  document.getElementById("wpDimSlider").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    wpPrefs.dim = Number((pct / 100).toFixed(2));
+    document.getElementById("wpDimVal").textContent = `${pct}%`;
+    document.documentElement.style.setProperty("--wp-dim", String(wpPrefs.dim));
+    saveWpPrefs();
+  });
+
+  document.getElementById("wpZoomSlider").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    const val = Number((pct / 100).toFixed(2));
+    const slot = wpPrefs.mode === "split" ? wpEditSlot : getActiveDeviceSlot();
+    if (slot === "mobile") wpPrefs.mobileZoom = val;
+    else wpPrefs.desktopZoom = val;
+    document.getElementById("wpZoomVal").textContent = `${pct}%`;
+    applyWallpaperVisuals();
+    saveWpPrefs();
+  });
+
+  // Quitar imagen
+  document.getElementById("wpClearImgBtn").addEventListener("click", async () => {
+    const slot = wpPrefs.mode === "split" ? wpEditSlot : null;
+    if (slot) {
+      await idbDeleteWp(slot);
+      wpBlobs[slot] = null;
+    } else {
+      await idbDeleteWp("desktop");
+      await idbDeleteWp("mobile");
+      wpBlobs.desktop = null;
+      wpBlobs.mobile = null;
+    }
+    if (!wpBlobs.desktop && !wpBlobs.mobile) {
+      wpPrefs.preset = "none";
+    }
+    saveWpPrefs();
+    applyWallpaperVisuals();
+    syncWallpaperControlsUI();
+    setSyncStatus("ok", "Imagen eliminada", true);
+  });
+}
+
+    
     init();
   </script>
   <script>

@@ -197,7 +197,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-canvas);
+      background-color: transparent;
       color: var(--text-primary);
       min-height: 100dvh;
       padding: max(28px, env(safe-area-inset-top)) 20px max(72px, env(safe-area-inset-bottom));
@@ -4870,13 +4870,13 @@ function applyWallpaperVisuals() {
   root.style.setProperty("--wp-zoom", String(zoom));
   root.style.setProperty("--wp-pos", pos);
 
-  if (wpPrefs.preset !== "custom" && WP_PRESETS[wpPrefs.preset]) {
+if (wpPrefs.preset !== "custom" && WP_PRESETS[wpPrefs.preset]) {
     imgEl.classList.remove("visible");
     presetEl.style.background = WP_PRESETS[wpPrefs.preset];
     presetEl.classList.add("visible");
     document.body.classList.add("has-custom-wallpaper");
     if (summaryEl) summaryEl.textContent = `Preajuste: ${wpPrefs.preset}`;
-  } } else if (blobToShow && wpPrefs.preset === "custom") {
+  } else if (blobToShow && wpPrefs.preset === "custom") {
     if (blobToShow !== wpCurrentBlob) {
       if (wpObjectUrl) URL.revokeObjectURL(wpObjectUrl);
       wpCurrentBlob = blobToShow;
@@ -4889,7 +4889,6 @@ function applyWallpaperVisuals() {
     if (summaryEl) {
       summaryEl.textContent = isSplit ? "Imagen propia (PC y móvil)" : "Imagen personalizada";
     }
-  }
   } else {
     imgEl.classList.remove("visible");
     presetEl.classList.remove("visible");

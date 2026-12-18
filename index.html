@@ -3522,7 +3522,7 @@ tbody tr {
     /* =========================================================
        GESTIÓN DE TEMA CLARO / OSCURO (EN CONFIGURACIÓN)
        ========================================================= */
-    function applyTheme(theme) {
+   function applyTheme(theme, syncCloud = true) {
       const isLight = theme === "light";
       document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
 
@@ -3538,12 +3538,19 @@ tbody tr {
         ? "Claro Liquid Glass"
         : "Oscuro Liquid Glass";
 
-      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
+      const value = isLight ? "light" : "dark";
+      localStorage.setItem(THEME_STORAGE_KEY, value);
+
+      if (syncCloud && currentUser) {
+        sb.auth.updateUser({ data: { theme: value } }).then(({ data }) => {
+          if (data?.user) currentUser = data.user;
+        });
+      }
     }
 
     function initTheme() {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
-      applyTheme(savedTheme);
+      applyTheme(savedTheme, false);
     }
 
     document.getElementById("themeDarkOption").addEventListener("click", () => applyTheme("dark"));
@@ -3958,8 +3965,18 @@ tbody tr {
       box.className = "auth-feedback" + (type ? ` ${type}` : "");
     }
 
-    async function onUserAuthenticated(user) {
+async function onUserAuthenticated(user) {
       currentUser = user;
+      const { data: freshData } = await sb.auth.getUser();
+      if (freshData?.user) {
+        user = freshData.user;
+        currentUser = user;
+      }
+
+      if (user.user_metadata?.theme === "light" || user.user_metadata?.theme === "dark") {
+        applyTheme(user.user_metadata.theme, false);
+      }
+
       const fullName = user.user_metadata?.full_name || "";
       const displayName = fullName ? `${fullName} (${user.email})` : user.email;
       const initial = (fullName || user.email || "U").trim().charAt(0).toUpperCase();
@@ -4004,7 +4021,10 @@ tbody tr {
         openPeriodModal(false);
       }
 
-      await loadRecordsFromCloud();
+      await Promise.all([
+        syncWallpaperFromCloud(user),
+        loadRecordsFromCloud()
+      ]);
     }
 
     async function loadRecordsFromCloud() {
@@ -4673,13 +4693,15 @@ tbody tr {
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
+   document.getElementById("logoutBtn").addEventListener("click", async () => {
       closeSettingsMenu();
       closePeriodModal();
+      closeWallpaperModal();
       await sb.auth.signOut();
       currentUser = null;
       isPasswordRecovery = false;
       state.records = {};
+      clearWallpaperOnLogout();
       document.getElementById("activeUserLabel").textContent = "—";
       renderAll();
       setAuthMode("login");

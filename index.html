@@ -4513,6 +4513,14 @@ async function onUserAuthenticated(user) {
       setSyncStatus("ok", "PDF descargado", true);
     }
 
+function formatHoraLabel(horaStr) {
+      const raw = String(horaStr || "").trim();
+      if (!raw) return "";
+      if (!/^\d+(?:[.,]\d+)?$/.test(raw)) return raw;
+      const num = parseFloat(raw.replace(",", "."));
+      return `${raw} ${num === 1 ? "hora" : "horas"}`;
+    }
+
     async function copySelectedToClipboard() {
       const { items, totalHours, periodLabel } = getSelectedRecords();
 
@@ -4523,7 +4531,8 @@ async function onUserAuthenticated(user) {
 
       const lines = items.map((item) => {
         const mesLower = item.mes.toLowerCase();
-        const parts = [item.hora, item.actividad].filter(Boolean).join(" — ");
+        const horaFormatted = formatHoraLabel(item.hora);
+        const parts = [horaFormatted, item.actividad].filter(Boolean).join(" — ");
         return `• ${item.diaLabel} de ${mesLower}: ${parts}`;
       });
 
